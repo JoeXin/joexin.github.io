@@ -585,6 +585,134 @@
   
 
   <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://www.joexin.cn/2019/05/24/clickgithub/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                
+                <a class="post-title-link" href="/2019/05/24/clickgithub/" itemprop="url">
+                  GitHub访问异常缓慢的处理办法
+                </a>
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">发表于</span>
+              
+              <time title="创建于" itemprop="dateCreated datePublished" datetime="2019-05-24T00:00:00+08:00">
+                2019-05-24
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        
+          
+            <h5 id="GitHub访问速度满的解决方案"><a href="#GitHub访问速度满的解决方案" class="headerlink" title="GitHub访问速度满的解决方案"></a>GitHub访问速度满的解决方案</h5><blockquote>
+<p> 因为github是一个国外网站，所以访问速度有所缓慢，但是我们可以通过一些技术，让我们能友好的进行github访问操作。</p>
+</blockquote>
+<h5 id="首先点击以下的DNS解析地址"><a href="#首先点击以下的DNS解析地址" class="headerlink" title="首先点击以下的DNS解析地址"></a>首先点击以下的DNS解析地址</h5><p><a target="_blank" rel="noopener" href="https://www.ipaddress.com/">ipaddress</a></p>
+<p>在这个地址上搜索 <a target="_blank" rel="noopener" href="http://www.github.com/">www.github.com</a><br>                assets-cdn.github.com<br>                github.global.ssl.fastly.net</p>
+<h5 id="然后在系统Hosts文件里新增以上地址搜索出的ip地址的内容"><a href="#然后在系统Hosts文件里新增以上地址搜索出的ip地址的内容" class="headerlink" title="然后在系统Hosts文件里新增以上地址搜索出的ip地址的内容"></a>然后在系统Hosts文件里新增以上地址搜索出的ip地址的内容</h5><p>(windows系统是在，其他系统还没研究呢)一般Hosts文件是在系统盘的 C:\Windows\System32\drivers\etc 这个路径下</p>
+<p>注意：打开系统hosts文件(需管理员权限)。<br>      末尾添加三行(方便识别)</p>
+<h5 id="最后一步-刷新系统的DNS缓存"><a href="#最后一步-刷新系统的DNS缓存" class="headerlink" title="最后一步 刷新系统的DNS缓存"></a>最后一步 刷新系统的DNS缓存</h5><p>(系统管理员)打开系统命令行，运行 ipconfig &#x2F;flushdns 手动刷新系统DNS缓存即可。</p>
+
+          
+        
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+
+      
+
+      
+
+      
+      
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+
+
+    
+      
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
     <link itemprop="mainEntityOfPage" href="https://www.joexin.cn/2019/05/24/es6/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
@@ -687,134 +815,6 @@
 
 
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    const obj = &#123;</span><br><span class="line">        name:&quot;lisi&quot;</span><br><span class="line">     &#125;</span><br><span class="line">    console.log(obj.name); //lisi</span><br><span class="line">    </span><br><span class="line">    obj.name = &quot;joexin&quot;;</span><br><span class="line">    console.log(obj.name);//joexin</span><br><span class="line">&#125;</span><br><span class="line">//在上面中定义的是一个常量对象，对象是储存在内存的“堆区”，通过一个地址描述出来，在“栈区”关联此地址。所以，obj存储的是地址，而不是值，是可以做修改的。</span><br></pre></td></tr></table></figure>
-          
-        
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <footer class="post-footer">
-      
-
-      
-
-      
-
-      
-      
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-
-
-    
-      
-
-  
-
-  
-  
-  
-
-  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
-    <link itemprop="mainEntityOfPage" href="https://www.joexin.cn/2019/05/24/clickgithub/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="name" content="">
-      <meta itemprop="description" content="">
-      <meta itemprop="image" content="/images/avatar.png">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Xin'Blog">
-    </span>
-
-    
-      <header class="post-header">
-
-        
-        
-          <h2 class="post-title" itemprop="name headline">
-            
-            
-              
-                
-                <a class="post-title-link" href="/2019/05/24/clickgithub/" itemprop="url">
-                  GitHub访问异常缓慢的处理办法
-                </a>
-              
-            
-          </h2>
-        
-
-        <div class="post-meta">
-          <span class="post-time">
-            
-              <span class="post-meta-item-icon">
-                <i class="fa fa-calendar-o"></i>
-              </span>
-              
-                <span class="post-meta-item-text">发表于</span>
-              
-              <time title="创建于" itemprop="dateCreated datePublished" datetime="2019-05-24T00:00:00+08:00">
-                2019-05-24
-              </time>
-            
-
-            
-
-            
-          </span>
-
-          
-
-          
-            
-          
-
-          
-          
-
-          
-
-          
-
-          
-
-        </div>
-      </header>
-    
-
-
-    <div class="post-body" itemprop="articleBody">
-
-      
-      
-
-      
-        
-          
-            <h5 id="GitHub访问速度满的解决方案"><a href="#GitHub访问速度满的解决方案" class="headerlink" title="GitHub访问速度满的解决方案"></a>GitHub访问速度满的解决方案</h5><blockquote>
-<p> 因为github是一个国外网站，所以访问速度有所缓慢，但是我们可以通过一些技术，让我们能友好的进行github访问操作。</p>
-</blockquote>
-<h5 id="首先点击以下的DNS解析地址"><a href="#首先点击以下的DNS解析地址" class="headerlink" title="首先点击以下的DNS解析地址"></a>首先点击以下的DNS解析地址</h5><p><a target="_blank" rel="noopener" href="https://www.ipaddress.com/">ipaddress</a></p>
-<p>在这个地址上搜索 <a target="_blank" rel="noopener" href="http://www.github.com/">www.github.com</a><br>                assets-cdn.github.com<br>                github.global.ssl.fastly.net</p>
-<h5 id="然后在系统Hosts文件里新增以上地址搜索出的ip地址的内容"><a href="#然后在系统Hosts文件里新增以上地址搜索出的ip地址的内容" class="headerlink" title="然后在系统Hosts文件里新增以上地址搜索出的ip地址的内容"></a>然后在系统Hosts文件里新增以上地址搜索出的ip地址的内容</h5><p>(windows系统是在，其他系统还没研究呢)一般Hosts文件是在系统盘的 C:\Windows\System32\drivers\etc 这个路径下</p>
-<p>注意：打开系统hosts文件(需管理员权限)。<br>      末尾添加三行(方便识别)</p>
-<h5 id="最后一步-刷新系统的DNS缓存"><a href="#最后一步-刷新系统的DNS缓存" class="headerlink" title="最后一步 刷新系统的DNS缓存"></a>最后一步 刷新系统的DNS缓存</h5><p>(系统管理员)打开系统命令行，运行 ipconfig &#x2F;flushdns 手动刷新系统DNS缓存即可。</p>
-
           
         
       

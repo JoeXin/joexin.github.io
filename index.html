@@ -1053,6 +1053,368 @@
   
 
   <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2026/09/05/nginx-reverse-proxy-https/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                
+                <a class="post-title-link" href="/2026/09/05/nginx-reverse-proxy-https/" itemprop="url">
+                  Nginx 反向代理与 HTTPS 配置实战
+                </a>
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">Posted on</span>
+              
+              <time title="Post created" itemprop="dateCreated datePublished" datetime="2026-09-05T00:00:00+08:00">
+                2026-09-05
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+            <span class="post-category" >
+            
+              <span class="post-meta-divider">|</span>
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-folder-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">In</span>
+              
+              
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/" itemprop="url" rel="index">
+                    <span itemprop="name">技术实践</span>
+                  </a>
+                </span>
+
+                
+                
+              
+            </span>
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        
+          
+            <p>前端项目部署上线，Nginx 几乎是标配：托管静态文件、把 API 请求转发给后端、配 HTTPS 证书、处理前端路由刷新 404。配置写对了省很多事，写错了就是各种 502、跨域、刷新白屏。这篇把最常用的配置整理成一份能直接改的模板，附每个配置项的作用。</p>
+<h2 id="为什么需要反向代理"><a href="#为什么需要反向代理" class="headerlink" title="为什么需要反向代理"></a>为什么需要反向代理</h2><p>直接让用户访问后端服务（比如 Node 的 3000 端口）有几个问题：端口要暴露在公网、HTTPS 证书每个服务都要配、前端和接口不同源要处理跨域。反向代理就是让 Nginx 站在前面统一接客：</p>
+<ul>
+<li>静态文件 Nginx 直接返回，快；</li>
+<li><code>/api</code> 开头的请求转发给后端服务；</li>
+<li>HTTPS 只在 Nginx 上配一份；</li>
+<li>前端和接口同域名同端口，跨域问题消失。</li>
+</ul>
+<h2 id="基础配置"><a href="#基础配置" class="headerlink" title="基础配置"></a>基础配置</h2><p>一个典型的站点配置长这样：</p>
+<figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">server</span> &#123;</span><br><span class="line">    <span class="attribute">listen</span> <span class="number">80</span>;</span><br><span class="line">    <span class="attribute">server_name</span> example.com;</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 前端静态文件</span></span><br><span class="line">    <span class="section">location</span> / &#123;</span><br><span class="line">        <span class="attribute">root</span> /var/www/myapp/dist;</span><br><span class="line">        <span class="attribute">index</span> index.html;</span><br><span class="line">        <span class="attribute">try_files</span> <span class="variable">$uri</span> <span class="variable">$uri</span>/ /index.html;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment"># API 转发给后端</span></span><br><span class="line">    <span class="section">location</span> /api/ &#123;</span><br><span class="line">        <span class="attribute">proxy_pass</span> http://127.0.0.1:3000/;</span><br><span class="line">        <span class="attribute">proxy_set_header</span> Host <span class="variable">$host</span>;</span><br><span class="line">        <span class="attribute">proxy_set_header</span> X-Real-IP <span class="variable">$remote_addr</span>;</span><br><span class="line">        <span class="attribute">proxy_set_header</span> X-Forwarded-For <span class="variable">$proxy_add_x_forwarded_for</span>;</span><br><span class="line">        <span class="attribute">proxy_set_header</span> X-Forwarded-Proto <span class="variable">$scheme</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>逐项说明：</p>
+<p><strong><code>try_files $uri $uri/ /index.html</code></strong> 是前端 history 路由的命门。用户刷新 <code>/order/detail</code> 时，Nginx 先找有没有这个文件，没有就返回 <code>index.html</code>，让前端路由自己处理。不加这一行，刷新子页面直接 404。</p>
+<p><strong><code>proxy_pass http://127.0.0.1:3000/</code></strong> 注意末尾的斜杠：带斜杠表示把 <code>/api/</code> 前缀去掉再转发，后端收到的是 <code>/users</code>；不带斜杠则原样转发，后端收到 <code>/api/users</code>。后端路由怎么定义，这里就怎么配，搞反了就是全站接口 404。</p>
+<p><strong>四个 <code>proxy_set_header</code></strong> 是把真实请求信息透传给后端：<code>Host</code> 是原始域名，<code>X-Real-IP</code> 和 <code>X-Forwarded-For</code> 是用户真实 IP（不加的话后端日志里全是 127.0.0.1），<code>X-Forwarded-Proto</code> 告诉后端原始请求是 http 还是 https，后端生成回调地址时用得上。</p>
+<h2 id="WebSocket-转发"><a href="#WebSocket-转发" class="headerlink" title="WebSocket 转发"></a>WebSocket 转发</h2><p>WebSocket 要额外加两个头，并把超时拉长：</p>
+<figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">location</span> /ws/ &#123;</span><br><span class="line">    <span class="attribute">proxy_pass</span> http://127.0.0.1:3000/;</span><br><span class="line">    <span class="attribute">proxy_http_version</span> <span class="number">1</span>.<span class="number">1</span>;</span><br><span class="line">    <span class="attribute">proxy_set_header</span> Upgrade <span class="variable">$http_upgrade</span>;</span><br><span class="line">    <span class="attribute">proxy_set_header</span> Connection <span class="string">&quot;upgrade&quot;</span>;</span><br><span class="line">    <span class="attribute">proxy_set_header</span> Host <span class="variable">$host</span>;</span><br><span class="line">    <span class="attribute">proxy_read_timeout</span> <span class="number">3600s</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>Upgrade</code> 和 <code>Connection</code> 是协议升级的必需头，缺了连接建不起来。<code>proxy_read_timeout</code> 默认 60 秒，长连接没数据会被 Nginx 主动断开，调大并配合前端心跳保活。</p>
+<h2 id="配-HTTPS"><a href="#配-HTTPS" class="headerlink" title="配 HTTPS"></a>配 HTTPS</h2><p>证书用 Let’s Encrypt 免费签，certbot 一条命令搞定签发加自动改配置：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> certbot --nginx -d example.com</span><br></pre></td></tr></table></figure>
+
+<p>certbot 会自动在配置里加上 443 监听和证书路径，并询问是否把 HTTP 跳转到 HTTPS，选跳转即可。证书 90 天有效，certbot 装好后会带定时任务自动续期，装完验证一下：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> certbot renew --dry-run</span><br></pre></td></tr></table></figure>
+
+<p>手动配的话，HTTPS 部分长这样：</p>
+<figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">server</span> &#123;</span><br><span class="line">    <span class="attribute">listen</span> <span class="number">443</span> ssl;</span><br><span class="line">    <span class="attribute">server_name</span> example.com;</span><br><span class="line"></span><br><span class="line">    <span class="attribute">ssl_certificate</span> /etc/letsencrypt/live/example.com/fullchain.pem;</span><br><span class="line">    <span class="attribute">ssl_certificate_key</span> /etc/letsencrypt/live/example.com/privkey.pem;</span><br><span class="line">    <span class="attribute">ssl_protocols</span> TLSv1.<span class="number">2</span> TLSv1.<span class="number">3</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment"># location 配置同上</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># HTTP 全部跳转 HTTPS</span></span><br><span class="line"><span class="section">server</span> &#123;</span><br><span class="line">    <span class="attribute">listen</span> <span class="number">80</span>;</span><br><span class="line">    <span class="attribute">server_name</span> example.com;</span><br><span class="line">    <span class="attribute">return</span> <span class="number">301</span> https://<span class="variable">$host</span><span class="variable">$request_uri</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>注意：域名必须先解析到服务器 IP，certbot 才能完成验证签发。顺序是先配 DNS、等解析生效、再跑 certbot。</p>
+<h2 id="几个常用优化"><a href="#几个常用优化" class="headerlink" title="几个常用优化"></a>几个常用优化</h2><p><strong>gzip 压缩</strong>，文本类资源体积能降到三分之一左右：</p>
+<figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="attribute">gzip</span> <span class="literal">on</span>;</span><br><span class="line"><span class="attribute">gzip_types</span> text/plain text/css application/javascript application/json image/svg+xml;</span><br><span class="line"><span class="attribute">gzip_min_length</span> <span class="number">1024</span>;</span><br></pre></td></tr></table></figure>
+
+<p><strong>静态资源缓存</strong>。带 hash 的构建产物（<code>app.3f8a1c.js</code>）可以放心长缓存，<code>index.html</code> 必须不缓存，否则发新版用户还拿旧页面：</p>
+<figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">location</span> /assets/ &#123;</span><br><span class="line">    <span class="attribute">expires</span> <span class="number">30d</span>;</span><br><span class="line">    <span class="attribute">add_header</span> Cache-Control <span class="string">&quot;public, immutable&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="section">location</span> = /index.html &#123;</span><br><span class="line">    <span class="attribute">add_header</span> Cache-Control <span class="string">&quot;no-cache&quot;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>上传大小限制</strong>。默认 <code>client_max_body_size</code> 只有 1MB，上传文件超过就报 413：</p>
+<figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="attribute">client_max_body_size</span> <span class="number">50m</span>;</span><br></pre></td></tr></table></figure>
+
+<h2 id="排查问题的方法"><a href="#排查问题的方法" class="headerlink" title="排查问题的方法"></a>排查问题的方法</h2><p>改完配置先检查语法再重载，不要直接重启：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> nginx -t          <span class="comment"># 检查配置语法</span></span><br><span class="line"><span class="built_in">sudo</span> nginx -s reload   <span class="comment"># 平滑重载，不中断现有连接</span></span><br></pre></td></tr></table></figure>
+
+<p>常见报错对照：</p>
+<ul>
+<li><strong>502 Bad Gateway</strong>：Nginx 连不上后端。先确认后端服务活着（<code>curl http://127.0.0.1:3000</code>），再看 <code>proxy_pass</code> 端口写对没有。</li>
+<li><strong>404 接口找不到</strong>：多半是 <code>proxy_pass</code> 末尾斜杠问题，前缀去没去掉和后端路由对不上。</li>
+<li><strong>刷新子页面 404</strong>：缺 <code>try_files ... /index.html</code>。</li>
+<li><strong>413</strong>：<code>client_max_body_size</code> 太小。</li>
+<li><strong>证书错误</strong>：域名解析没指对、证书过期没续上，看 <code>/var/log/letsencrypt/</code> 日志。</li>
+</ul>
+<p>错误日志在 <code>/var/log/nginx/error.log</code>，遇到问题先看它，比猜快得多。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>Nginx 配置的核心就三块：静态托管加 <code>try_files</code> 兜底前端路由、<code>proxy_pass</code> 转发接口并透传真实 IP、certbot 管 HTTPS。再补上 gzip、缓存策略和上传限制，一个生产站点就齐了。改配置记住流程：<code>nginx -t</code> 验证、reload 生效、出问题先看 error.log。</p>
+
+          
+        
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+
+      
+
+      
+
+      
+      
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+
+
+    
+      
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2026/08/02/websocket-heartbeat/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                
+                <a class="post-title-link" href="/2026/08/02/websocket-heartbeat/" itemprop="url">
+                  WebSocket 心跳保活与断线重连封装
+                </a>
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">Posted on</span>
+              
+              <time title="Post created" itemprop="dateCreated datePublished" datetime="2026-08-02T00:00:00+08:00">
+                2026-08-02
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+            <span class="post-category" >
+            
+              <span class="post-meta-divider">|</span>
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-folder-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">In</span>
+              
+              
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/" itemprop="url" rel="index">
+                    <span itemprop="name">技术实践</span>
+                  </a>
+                </span>
+
+                
+                
+              
+            </span>
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        
+          
+            <p>WebSocket 连上之后不等于一直通着。中间的路由器、运营商 NAT、负载均衡都有空闲超时，连接长时间没数据就会被悄悄掐掉；更麻烦的是“半开连接”——客户端以为还连着，服务端早把连接回收了，消息发出去石沉大海，<code>onclose</code> 也不触发。聊天、实时推送、行情这类场景如果不做保活，线上迟早出“收不到消息，刷新就好”的问题。</p>
+<p>这篇把心跳保活、超时判定、断线重连、消息缓存封装成一个可复用的类，拿过去改个地址就能用。</p>
+<h2 id="设计要点"><a href="#设计要点" class="headerlink" title="设计要点"></a>设计要点</h2><p>封装之前先把四件事想清楚：</p>
+<ol>
+<li><strong>心跳</strong>：每隔固定时间发一个 ping 包，告诉中间设备和服务端“这个连接还活着”。</li>
+<li><strong>超时判定</strong>：发了 ping 之后在规定时间内没收到任何消息（包括 pong），判定连接已死，主动断开重连。只发 ping 不查回音，半开连接还是发现不了。</li>
+<li><strong>重连退避</strong>：断线后不要立刻疯狂重连，间隔逐次拉长（1s、2s、4s、8s……封顶 30s），服务端挂掉时不至于被重连请求打爆。</li>
+<li><strong>消息缓存</strong>：断线期间业务层调用 <code>send</code>，消息先存队列，重连成功后依次补发，业务代码不用关心连接状态。</li>
+</ol>
+<p>另外手动调用 <code>close()</code> 时要能彻底停掉，不再触发重连。</p>
+<h2 id="完整封装"><a href="#完整封装" class="headerlink" title="完整封装"></a>完整封装</h2><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">SocketClient</span> &#123;</span><br><span class="line">  <span class="title function_">constructor</span>(<span class="params">url, options = &#123;&#125;</span>) &#123;</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">url</span> = url</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">heartbeatInterval</span> = options.<span class="property">heartbeatInterval</span> || <span class="number">30000</span> <span class="comment">// 心跳间隔 30s</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">heartbeatTimeout</span> = options.<span class="property">heartbeatTimeout</span> || <span class="number">10000</span> <span class="comment">// 超时判定 10s</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">maxReconnectDelay</span> = options.<span class="property">maxReconnectDelay</span> || <span class="number">30000</span> <span class="comment">// 重连间隔上限</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">onMessage</span> = options.<span class="property">onMessage</span> || (<span class="function">() =&gt;</span> &#123;&#125;)</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">onStatusChange</span> = options.<span class="property">onStatusChange</span> || (<span class="function">() =&gt;</span> &#123;&#125;)</span><br><span class="line"></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">ws</span> = <span class="literal">null</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">status</span> = <span class="string">&#x27;closed&#x27;</span> <span class="comment">// connecting | open | closed</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">reconnectAttempts</span> = <span class="number">0</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">heartbeatTimer</span> = <span class="literal">null</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">timeoutTimer</span> = <span class="literal">null</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">reconnectTimer</span> = <span class="literal">null</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">sendQueue</span> = []</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">manualClose</span> = <span class="literal">false</span></span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">connect</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">manualClose</span> = <span class="literal">false</span></span><br><span class="line">    <span class="variable language_">this</span>.<span class="title function_">setStatus</span>(<span class="string">&#x27;connecting&#x27;</span>)</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">ws</span> = <span class="keyword">new</span> <span class="title class_">WebSocket</span>(<span class="variable language_">this</span>.<span class="property">url</span>)</span><br><span class="line"></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="property">onopen</span> = <span class="function">() =&gt;</span> &#123;</span><br><span class="line">      <span class="variable language_">this</span>.<span class="property">reconnectAttempts</span> = <span class="number">0</span></span><br><span class="line">      <span class="variable language_">this</span>.<span class="title function_">setStatus</span>(<span class="string">&#x27;open&#x27;</span>)</span><br><span class="line">      <span class="variable language_">this</span>.<span class="title function_">flushQueue</span>()</span><br><span class="line">      <span class="variable language_">this</span>.<span class="title function_">startHeartbeat</span>()</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="property">onmessage</span> = <span class="function">(<span class="params">event</span>) =&gt;</span> &#123;</span><br><span class="line">      <span class="comment">// 收到任何消息都说明连接活着，重置超时计时</span></span><br><span class="line">      <span class="variable language_">this</span>.<span class="title function_">resetTimeout</span>()</span><br><span class="line">      <span class="keyword">if</span> (event.<span class="property">data</span> === <span class="string">&#x27;pong&#x27;</span>) <span class="keyword">return</span></span><br><span class="line">      <span class="variable language_">this</span>.<span class="title function_">onMessage</span>(event.<span class="property">data</span>)</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="property">onclose</span> = <span class="function">() =&gt;</span> &#123;</span><br><span class="line">      <span class="variable language_">this</span>.<span class="title function_">setStatus</span>(<span class="string">&#x27;closed&#x27;</span>)</span><br><span class="line">      <span class="variable language_">this</span>.<span class="title function_">stopHeartbeat</span>()</span><br><span class="line">      <span class="keyword">if</span> (!<span class="variable language_">this</span>.<span class="property">manualClose</span>) <span class="variable language_">this</span>.<span class="title function_">scheduleReconnect</span>()</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="property">onerror</span> = <span class="function">() =&gt;</span> &#123;</span><br><span class="line">      <span class="comment">// 出错后会紧跟 onclose，重连逻辑统一放在 onclose 里</span></span><br><span class="line">      <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="title function_">close</span>()</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">send</span>(<span class="params">data</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> payload = <span class="keyword">typeof</span> data === <span class="string">&#x27;string&#x27;</span> ? data : <span class="title class_">JSON</span>.<span class="title function_">stringify</span>(data)</span><br><span class="line">    <span class="keyword">if</span> (<span class="variable language_">this</span>.<span class="property">status</span> === <span class="string">&#x27;open&#x27;</span>) &#123;</span><br><span class="line">      <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="title function_">send</span>(payload)</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      <span class="variable language_">this</span>.<span class="property">sendQueue</span>.<span class="title function_">push</span>(payload)</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">close</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">manualClose</span> = <span class="literal">true</span></span><br><span class="line">    <span class="built_in">clearTimeout</span>(<span class="variable language_">this</span>.<span class="property">reconnectTimer</span>)</span><br><span class="line">    <span class="variable language_">this</span>.<span class="title function_">stopHeartbeat</span>()</span><br><span class="line">    <span class="keyword">if</span> (<span class="variable language_">this</span>.<span class="property">ws</span>) <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="title function_">close</span>()</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">setStatus</span>(<span class="params">status</span>) &#123;</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">status</span> = status</span><br><span class="line">    <span class="variable language_">this</span>.<span class="title function_">onStatusChange</span>(status)</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">flushQueue</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">while</span> (<span class="variable language_">this</span>.<span class="property">sendQueue</span>.<span class="property">length</span> &gt; <span class="number">0</span>) &#123;</span><br><span class="line">      <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="title function_">send</span>(<span class="variable language_">this</span>.<span class="property">sendQueue</span>.<span class="title function_">shift</span>())</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">startHeartbeat</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="variable language_">this</span>.<span class="title function_">stopHeartbeat</span>()</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">heartbeatTimer</span> = <span class="built_in">setInterval</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">      <span class="keyword">if</span> (<span class="variable language_">this</span>.<span class="property">status</span> !== <span class="string">&#x27;open&#x27;</span>) <span class="keyword">return</span></span><br><span class="line">      <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="title function_">send</span>(<span class="string">&#x27;ping&#x27;</span>)</span><br><span class="line">      <span class="comment">// 发出 ping 后开始计时，超时没收到任何消息判定连接已死</span></span><br><span class="line">      <span class="variable language_">this</span>.<span class="title function_">resetTimeout</span>()</span><br><span class="line">    &#125;, <span class="variable language_">this</span>.<span class="property">heartbeatInterval</span>)</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">resetTimeout</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="built_in">clearTimeout</span>(<span class="variable language_">this</span>.<span class="property">timeoutTimer</span>)</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">timeoutTimer</span> = <span class="built_in">setTimeout</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">      <span class="comment">// 超时：主动断开，onclose 会触发重连</span></span><br><span class="line">      <span class="keyword">if</span> (<span class="variable language_">this</span>.<span class="property">ws</span>) <span class="variable language_">this</span>.<span class="property">ws</span>.<span class="title function_">close</span>()</span><br><span class="line">    &#125;, <span class="variable language_">this</span>.<span class="property">heartbeatTimeout</span>)</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">stopHeartbeat</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="built_in">clearInterval</span>(<span class="variable language_">this</span>.<span class="property">heartbeatTimer</span>)</span><br><span class="line">    <span class="built_in">clearTimeout</span>(<span class="variable language_">this</span>.<span class="property">timeoutTimer</span>)</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">scheduleReconnect</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> delay = <span class="title class_">Math</span>.<span class="title function_">min</span>(</span><br><span class="line">      <span class="number">1000</span> * <span class="number">2</span> ** <span class="variable language_">this</span>.<span class="property">reconnectAttempts</span>,</span><br><span class="line">      <span class="variable language_">this</span>.<span class="property">maxReconnectDelay</span></span><br><span class="line">    )</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">reconnectAttempts</span>++</span><br><span class="line">    <span class="variable language_">this</span>.<span class="property">reconnectTimer</span> = <span class="built_in">setTimeout</span>(<span class="function">() =&gt;</span> <span class="variable language_">this</span>.<span class="title function_">connect</span>(), delay)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>几个关键细节说明一下：</p>
+<ul>
+<li><strong>超时判定挂在“收到消息”上</strong>：<code>onmessage</code> 里重置计时器，业务消息和 pong 都能证明连接活着，不用非等 pong。</li>
+<li><strong>心跳间隔别太短</strong>：30 秒是常用值。太短费电费流量，太长又可能超过中间设备的空闲超时（很多 NAT 是 60 秒左右）。如果部署环境里有负载均衡，查一下它的空闲超时设置，心跳间隔要比它短。</li>
+<li><strong>重连退避封顶</strong>：1、2、4、8、16、30、30……服务端恢复后最多等 30 秒就能连上，又不至于持续打爆它。</li>
+<li><strong>onerror 不单独处理重连</strong>：WebSocket 出错后必然触发 <code>onclose</code>，重连只放一处，避免重复连接。</li>
+</ul>
+<h2 id="使用方式"><a href="#使用方式" class="headerlink" title="使用方式"></a>使用方式</h2><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> socket = <span class="keyword">new</span> <span class="title class_">SocketClient</span>(<span class="string">&#x27;wss://example.com/ws&#x27;</span>, &#123;</span><br><span class="line">  <span class="attr">onMessage</span>: <span class="function">(<span class="params">data</span>) =&gt;</span> &#123;</span><br><span class="line">    <span class="keyword">const</span> msg = <span class="title class_">JSON</span>.<span class="title function_">parse</span>(data)</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;收到消息&#x27;</span>, msg)</span><br><span class="line">  &#125;,</span><br><span class="line">  <span class="attr">onStatusChange</span>: <span class="function">(<span class="params">status</span>) =&gt;</span> &#123;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;连接状态&#x27;</span>, status)</span><br><span class="line">  &#125;,</span><br><span class="line">&#125;)</span><br><span class="line"></span><br><span class="line">socket.<span class="title function_">connect</span>()</span><br><span class="line"></span><br><span class="line"><span class="comment">// 断线期间调用 send 也没问题，消息会进队列，重连后自动补发</span></span><br><span class="line">socket.<span class="title function_">send</span>(&#123; <span class="attr">type</span>: <span class="string">&#x27;chat&#x27;</span>, <span class="attr">content</span>: <span class="string">&#x27;你好&#x27;</span> &#125;)</span><br><span class="line"></span><br><span class="line"><span class="comment">// 页面卸载时彻底关闭</span></span><br><span class="line"><span class="variable language_">window</span>.<span class="title function_">addEventListener</span>(<span class="string">&#x27;beforeunload&#x27;</span>, <span class="function">() =&gt;</span> socket.<span class="title function_">close</span>())</span><br></pre></td></tr></table></figure>
+
+<p>服务端需要配合一件事：收到 <code>ping</code> 回一个 <code>pong</code>。如果服务端用的是现成框架，很多都自带心跳处理；自己写的话就是几行判断的事。注意浏览器原生 WebSocket API 不暴露协议层的 ping&#x2F;pong 帧，所以前端心跳只能用应用层消息模拟，这也是上面发字符串 <code>&#39;ping&#39;</code> 的原因。</p>
+<h2 id="几个容易漏的点"><a href="#几个容易漏的点" class="headerlink" title="几个容易漏的点"></a>几个容易漏的点</h2><p><strong>消息队列要设上限。</strong> 断线很久、业务又一直在发，队列会无限涨。给个上限（比如 100 条），超了丢最旧的或者直接报错提示，别让内存默默爆掉。</p>
+<p><strong>重连时带上身份。</strong> 如果连接靠 URL 里的 token 鉴权，token 过期后重连会一直失败。<code>connect</code> 里拼 URL 时应该每次取最新 token，而不是构造时写死。</p>
+<p><strong>页面切后台。</strong> 移动端浏览器切后台后定时器会被节流甚至暂停，心跳停发，回来时连接多半已死。监听 <code>visibilitychange</code>，页面重新可见时检查状态，已断开就立即重连，不用等退避计时。</p>
+<p><strong>状态要透传给 UI。</strong> 断线重连期间给用户一个“连接已断开，正在重连”的提示，比消息发不出去还毫无反馈强得多，上面 <code>onStatusChange</code> 就是干这个的。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>WebSocket 保活的核心就三件事：定时发心跳证明活着、超时没回音就判定死亡、断线按退避节奏重连。再加上消息缓存和状态回调，业务层就不用操心连接细节了。这套封装在聊天、推送、实时数据场景都能直接复用，改的只是心跳间隔和消息格式。</p>
+
+          
+        
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+
+      
+
+      
+
+      
+      
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+
+
+    
+      
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
     <link itemprop="mainEntityOfPage" href="https://joexin.cn/2026/06/04/nest/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
@@ -1148,6 +1510,388 @@
 <p>使用 Nest CLI 生成一个新的服务：</p>
 <p><code>nest g service users</code></p>
 <p>这个命令将创建一个名为 users 的服务，并生成相应的服务逻辑。</p>
+
+          
+        
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+
+      
+
+      
+
+      
+      
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+
+
+    
+      
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2026/05/18/request-wrapper/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                
+                <a class="post-title-link" href="/2026/05/18/request-wrapper/" itemprop="url">
+                  前端请求封装实战：拦截器、登录过期刷新与防重复请求
+                </a>
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">Posted on</span>
+              
+              <time title="Post created" itemprop="dateCreated datePublished" datetime="2026-05-18T00:00:00+08:00">
+                2026-05-18
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+            <span class="post-category" >
+            
+              <span class="post-meta-divider">|</span>
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-folder-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">In</span>
+              
+              
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/" itemprop="url" rel="index">
+                    <span itemprop="name">技术实践</span>
+                  </a>
+                </span>
+
+                
+                
+              
+            </span>
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        
+          
+            <p>项目里如果每个页面都裸调 axios，迟早会写出这些问题：每个请求手动拼 token、错误提示各写各的、登录过期了跳登录页的代码复制十几份、用户连点按钮发出三个相同请求。请求封装就是把这些公共逻辑收进一层，业务代码只管调接口、拿数据。</p>
+<p>这篇以 axios 为例，把一个生产环境能用的封装完整写出来：实例配置、拦截器、统一错误处理、401 自动刷新 token、防重复请求。</p>
+<h2 id="创建实例与基础配置"><a href="#创建实例与基础配置" class="headerlink" title="创建实例与基础配置"></a>创建实例与基础配置</h2><p>不要直接用 axios 全局对象，先 <code>create</code> 一个实例，配置集中管理：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// utils/request.js</span></span><br><span class="line"><span class="keyword">import</span> axios <span class="keyword">from</span> <span class="string">&#x27;axios&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> request = axios.<span class="title function_">create</span>(&#123;</span><br><span class="line">  <span class="attr">baseURL</span>: <span class="keyword">import</span>.<span class="property">meta</span>.<span class="property">env</span>.<span class="property">VITE_API_BASE</span> || <span class="string">&#x27;/api&#x27;</span>,</span><br><span class="line">  <span class="attr">timeout</span>: <span class="number">15000</span>,</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
+
+<p><code>baseURL</code> 从环境变量读，开发、测试、生产各配各的，代码里不出现写死的域名。超时一定要设，不设的话请求挂起时页面会一直转圈，用户不知道发生了什么。</p>
+<h2 id="请求拦截器：统一加-token"><a href="#请求拦截器：统一加-token" class="headerlink" title="请求拦截器：统一加 token"></a>请求拦截器：统一加 token</h2><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">request.<span class="property">interceptors</span>.<span class="property">request</span>.<span class="title function_">use</span>(<span class="function">(<span class="params">config</span>) =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">const</span> token = <span class="variable language_">localStorage</span>.<span class="title function_">getItem</span>(<span class="string">&#x27;token&#x27;</span>)</span><br><span class="line">  <span class="keyword">if</span> (token) &#123;</span><br><span class="line">    config.<span class="property">headers</span>.<span class="property">Authorization</span> = <span class="string">`Bearer <span class="subst">$&#123;token&#125;</span>`</span></span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">return</span> config</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>业务代码从此不用关心鉴权头。注意 token 的存储位置：放 localStorage 简单但有 XSS 风险；对安全要求高的项目用 httpOnly cookie，前端就不用手动加头了，改为 <code>withCredentials: true</code>。两种方案选一，别混着来。</p>
+<h2 id="响应拦截器：统一拆包与错误处理"><a href="#响应拦截器：统一拆包与错误处理" class="headerlink" title="响应拦截器：统一拆包与错误处理"></a>响应拦截器：统一拆包与错误处理</h2><p>后端接口一般有统一返回结构，比如 <code>&#123; code, data, message &#125;</code>。响应拦截器里把这层拆掉，业务代码直接拿到 <code>data</code>：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">request.<span class="property">interceptors</span>.<span class="property">response</span>.<span class="title function_">use</span>(</span><br><span class="line">  <span class="function">(<span class="params">response</span>) =&gt;</span> &#123;</span><br><span class="line">    <span class="keyword">const</span> &#123; code, data, message &#125; = response.<span class="property">data</span></span><br><span class="line">    <span class="keyword">if</span> (code === <span class="number">0</span>) &#123;</span><br><span class="line">      <span class="keyword">return</span> data</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// 业务错误：code 非 0</span></span><br><span class="line">    <span class="title function_">showError</span>(message || <span class="string">&#x27;请求失败&#x27;</span>)</span><br><span class="line">    <span class="keyword">return</span> <span class="title class_">Promise</span>.<span class="title function_">reject</span>(<span class="keyword">new</span> <span class="title class_">Error</span>(message || <span class="string">&#x27;请求失败&#x27;</span>))</span><br><span class="line">  &#125;,</span><br><span class="line">  <span class="function">(<span class="params">error</span>) =&gt;</span> &#123;</span><br><span class="line">    <span class="comment">// HTTP 错误：404、500、超时、断网</span></span><br><span class="line">    <span class="keyword">const</span> status = error.<span class="property">response</span>?.<span class="property">status</span></span><br><span class="line">    <span class="keyword">if</span> (status === <span class="number">401</span>) &#123;</span><br><span class="line">      <span class="comment">// 登录过期，见下一节</span></span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (status === <span class="number">403</span>) &#123;</span><br><span class="line">      <span class="title function_">showError</span>(<span class="string">&#x27;没有权限访问&#x27;</span>)</span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (status === <span class="number">404</span>) &#123;</span><br><span class="line">      <span class="title function_">showError</span>(<span class="string">&#x27;请求的资源不存在&#x27;</span>)</span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (error.<span class="property">code</span> === <span class="string">&#x27;ECONNABORTED&#x27;</span>) &#123;</span><br><span class="line">      <span class="title function_">showError</span>(<span class="string">&#x27;请求超时，请稍后重试&#x27;</span>)</span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (!error.<span class="property">response</span>) &#123;</span><br><span class="line">      <span class="title function_">showError</span>(<span class="string">&#x27;网络连接失败，请检查网络&#x27;</span>)</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">      <span class="title function_">showError</span>(<span class="string">&#x27;服务器错误，请稍后重试&#x27;</span>)</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="title class_">Promise</span>.<span class="title function_">reject</span>(error)</span><br><span class="line">  &#125;</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>两个细节：</p>
+<ul>
+<li><strong>业务错误和 HTTP 错误分开处理</strong>。HTTP 200 但 <code>code</code> 非 0 是业务层拒绝（余额不足、状态不对），提示后端给的 <code>message</code>；HTTP 状态码错误是传输层问题，按状态码给通用提示。</li>
+<li><strong>错误提示收口在一处</strong>。<code>showError</code> 换成项目用的消息组件即可。个别请求不想弹提示（比如后台轮询），可以加个自定义配置项跳过：请求时传 <code>&#123; silent: true &#125;</code>，拦截器里判断 <code>error.config.silent</code> 决定是否提示。</li>
+</ul>
+<h2 id="401-自动刷新-token"><a href="#401-自动刷新-token" class="headerlink" title="401 自动刷新 token"></a>401 自动刷新 token</h2><p>access token 过期是常态，体验好的做法是：收到 401 时用 refresh token 换新 token，然后把失败的请求自动重发，用户无感知。这里有个经典坑：多个请求同时 401，不能每个都去刷新，要排队等同一次刷新结果。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">let</span> isRefreshing = <span class="literal">false</span></span><br><span class="line"><span class="keyword">let</span> pendingQueue = []</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">refreshToken</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> refresh = <span class="variable language_">localStorage</span>.<span class="title function_">getItem</span>(<span class="string">&#x27;refreshToken&#x27;</span>)</span><br><span class="line">  <span class="keyword">return</span> axios</span><br><span class="line">    .<span class="title function_">post</span>(<span class="string">&#x27;/api/auth/refresh&#x27;</span>, &#123; <span class="attr">refreshToken</span>: refresh &#125;)</span><br><span class="line">    .<span class="title function_">then</span>(<span class="function">(<span class="params">res</span>) =&gt;</span> &#123;</span><br><span class="line">      <span class="keyword">const</span> &#123; token, <span class="attr">refreshToken</span>: newRefresh &#125; = res.<span class="property">data</span>.<span class="property">data</span></span><br><span class="line">      <span class="variable language_">localStorage</span>.<span class="title function_">setItem</span>(<span class="string">&#x27;token&#x27;</span>, token)</span><br><span class="line">      <span class="variable language_">localStorage</span>.<span class="title function_">setItem</span>(<span class="string">&#x27;refreshToken&#x27;</span>, newRefresh)</span><br><span class="line">      <span class="keyword">return</span> token</span><br><span class="line">    &#125;)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在响应拦截器的错误分支里处理 401：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (status === <span class="number">401</span> &amp;&amp; !error.<span class="property">config</span>.<span class="property">_retried</span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> originalConfig = error.<span class="property">config</span></span><br><span class="line">  originalConfig.<span class="property">_retried</span> = <span class="literal">true</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span> (isRefreshing) &#123;</span><br><span class="line">    <span class="comment">// 已经在刷新了，排队等新 token</span></span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">Promise</span>(<span class="function">(<span class="params">resolve</span>) =&gt;</span> &#123;</span><br><span class="line">      pendingQueue.<span class="title function_">push</span>(<span class="function">(<span class="params">token</span>) =&gt;</span> &#123;</span><br><span class="line">        originalConfig.<span class="property">headers</span>.<span class="property">Authorization</span> = <span class="string">`Bearer <span class="subst">$&#123;token&#125;</span>`</span></span><br><span class="line">        <span class="title function_">resolve</span>(<span class="title function_">request</span>(originalConfig))</span><br><span class="line">      &#125;)</span><br><span class="line">    &#125;)</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  isRefreshing = <span class="literal">true</span></span><br><span class="line">  <span class="keyword">return</span> <span class="title function_">refreshToken</span>()</span><br><span class="line">    .<span class="title function_">then</span>(<span class="function">(<span class="params">token</span>) =&gt;</span> &#123;</span><br><span class="line">      pendingQueue.<span class="title function_">forEach</span>(<span class="function">(<span class="params">cb</span>) =&gt;</span> <span class="title function_">cb</span>(token))</span><br><span class="line">      pendingQueue = []</span><br><span class="line">      originalConfig.<span class="property">headers</span>.<span class="property">Authorization</span> = <span class="string">`Bearer <span class="subst">$&#123;token&#125;</span>`</span></span><br><span class="line">      <span class="keyword">return</span> <span class="title function_">request</span>(originalConfig)</span><br><span class="line">    &#125;)</span><br><span class="line">    .<span class="title function_">catch</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">      <span class="comment">// refresh token 也过期了，彻底跳登录</span></span><br><span class="line">      <span class="variable language_">localStorage</span>.<span class="title function_">removeItem</span>(<span class="string">&#x27;token&#x27;</span>)</span><br><span class="line">      <span class="variable language_">localStorage</span>.<span class="title function_">removeItem</span>(<span class="string">&#x27;refreshToken&#x27;</span>)</span><br><span class="line">      location.<span class="property">href</span> = <span class="string">&#x27;/login&#x27;</span></span><br><span class="line">      <span class="keyword">return</span> <span class="title class_">Promise</span>.<span class="title function_">reject</span>(error)</span><br><span class="line">    &#125;)</span><br><span class="line">    .<span class="title function_">finally</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">      isRefreshing = <span class="literal">false</span></span><br><span class="line">    &#125;)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>关键点：<code>_retried</code> 标记防止刷新后还是 401 时无限循环；刷新请求本身用裸 axios 发，不要走封装实例，否则刷新接口 401 会递归进同一套逻辑。</p>
+<h2 id="防重复请求"><a href="#防重复请求" class="headerlink" title="防重复请求"></a>防重复请求</h2><p>用户连点提交按钮、组件重复挂载，都会发出重复请求。防重复分两层：</p>
+<p><strong>业务层</strong>：提交按钮加 loading 状态，请求期间禁用。这是最基本的，必须做。</p>
+<p><strong>封装层</strong>：对相同请求做去重——同一个 URL + 参数的请求正在飞，后一个直接取消前一个或复用前一个的 Promise。搜索框联想、列表快速翻页这类场景特别需要，旧请求的结果回来覆盖新结果是经典 bug：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> pendingMap = <span class="keyword">new</span> <span class="title class_">Map</span>()</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">getRequestKey</span>(<span class="params">config</span>) &#123;</span><br><span class="line">  <span class="keyword">return</span> [config.<span class="property">method</span>, config.<span class="property">url</span>, <span class="title class_">JSON</span>.<span class="title function_">stringify</span>(config.<span class="property">params</span> || &#123;&#125;)].<span class="title function_">join</span>(<span class="string">&#x27;&amp;&#x27;</span>)</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 请求拦截器里</span></span><br><span class="line">request.<span class="property">interceptors</span>.<span class="property">request</span>.<span class="title function_">use</span>(<span class="function">(<span class="params">config</span>) =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">const</span> key = <span class="title function_">getRequestKey</span>(config)</span><br><span class="line">  <span class="keyword">if</span> (pendingMap.<span class="title function_">has</span>(key)) &#123;</span><br><span class="line">    pendingMap.<span class="title function_">get</span>(key).<span class="title function_">abort</span>() <span class="comment">// 取消上一个相同请求</span></span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">const</span> controller = <span class="keyword">new</span> <span class="title class_">AbortController</span>()</span><br><span class="line">  config.<span class="property">signal</span> = controller.<span class="property">signal</span></span><br><span class="line">  config.<span class="property">_key</span> = key</span><br><span class="line">  pendingMap.<span class="title function_">set</span>(key, controller)</span><br><span class="line">  <span class="keyword">return</span> config</span><br><span class="line">&#125;)</span><br><span class="line"></span><br><span class="line"><span class="comment">// 响应拦截器里清理</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">clearPending</span>(<span class="params">config</span>) &#123;</span><br><span class="line">  <span class="keyword">if</span> (config?.<span class="property">_key</span>) pendingMap.<span class="title function_">delete</span>(config.<span class="property">_key</span>)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在响应拦截器的成功和失败分支都调 <code>clearPending(response.config)</code> &#x2F; <code>clearPending(error.config)</code>。被取消的请求会抛 <code>CanceledError</code>，错误处理里要识别它并静默，不要弹“请求失败”：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (axios.<span class="title function_">isCancel</span>(error)) &#123;</span><br><span class="line">  <span class="keyword">return</span> <span class="title class_">Promise</span>.<span class="title function_">reject</span>(error) <span class="comment">// 主动取消，不提示</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>注意去重只适合 GET 这类幂等请求。POST 提交类请求靠按钮 loading 和后端幂等，别在封装层乱取消，可能把真正要提交的请求杀掉。</p>
+<h2 id="业务层怎么用"><a href="#业务层怎么用" class="headerlink" title="业务层怎么用"></a>业务层怎么用</h2><p>封装完之后，接口按模块拆文件，业务代码干净很多：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// api/order.js</span></span><br><span class="line"><span class="keyword">import</span> request <span class="keyword">from</span> <span class="string">&#x27;../utils/request&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">getOrderList</span>(<span class="params">params</span>) &#123;</span><br><span class="line">  <span class="keyword">return</span> request.<span class="title function_">get</span>(<span class="string">&#x27;/orders&#x27;</span>, &#123; params &#125;)</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">createOrder</span>(<span class="params">data</span>) &#123;</span><br><span class="line">  <span class="keyword">return</span> request.<span class="title function_">post</span>(<span class="string">&#x27;/orders&#x27;</span>, data)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 页面里</span></span><br><span class="line"><span class="keyword">const</span> orders = <span class="keyword">await</span> <span class="title function_">getOrderList</span>(&#123; <span class="attr">page</span>: <span class="number">1</span>, <span class="attr">pageSize</span>: <span class="number">10</span> &#125;)</span><br></pre></td></tr></table></figure>
+
+<p>没有 token 拼接、没有拆包、没有 try-catch 弹提示——错误已经在拦截器里提示过了，页面层只处理成功逻辑，特殊情况再 catch。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>请求封装的核心价值是收口：鉴权、拆包、错误提示、登录过期、防重复，全部在一处实现，业务代码只表达“调哪个接口、传什么参数”。封装时记住三个原则：配置走环境变量不写死、业务错误与 HTTP 错误分开、刷新 token 要防并发。这一层搭好，后面加接口就是写一行函数的事。</p>
+
+          
+        
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+
+      
+
+      
+
+      
+      
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+
+
+    
+      
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2026/02/05/vue3-composables/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                
+                <a class="post-title-link" href="/2026/02/05/vue3-composables/" itemprop="url">
+                  Vue 3 组合式 API 逻辑复用实战
+                </a>
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">Posted on</span>
+              
+              <time title="Post created" itemprop="dateCreated datePublished" datetime="2026-02-05T00:00:00+08:00">
+                2026-02-05
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+            <span class="post-category" >
+            
+              <span class="post-meta-divider">|</span>
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-folder-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">In</span>
+              
+              
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/" itemprop="url" rel="index">
+                    <span itemprop="name">技术实践</span>
+                  </a>
+                </span>
+
+                
+                
+              
+            </span>
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        
+          
+            <p>Vue 2 的选项式 API 写小组件没问题，组件一大就难受了：一个功能的逻辑被拆散在 data、methods、computed、watch 四个地方，改一个需求要在文件里上下跳着找。跨组件复用逻辑靠 mixin，又有命名冲突、来源不明的问题——模板里用了一个变量，根本看不出是哪个 mixin 提供的。</p>
+<p>Vue 3 的组合式 API（Composition API）就是来解决这两个问题的：同一功能的代码写在一起，复用逻辑抽成普通函数（composable）。这篇把核心用法和抽 composable 的实战方法整理一遍。</p>
+<h2 id="ref-与-reactive-怎么选"><a href="#ref-与-reactive-怎么选" class="headerlink" title="ref 与 reactive 怎么选"></a>ref 与 reactive 怎么选</h2><p>组合式 API 里声明响应式数据有两种方式：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; ref, reactive &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// ref：包一层对象，访问要加 .value</span></span><br><span class="line"><span class="keyword">const</span> count = <span class="title function_">ref</span>(<span class="number">0</span>)</span><br><span class="line">count.<span class="property">value</span>++</span><br><span class="line"></span><br><span class="line"><span class="comment">// reactive：直接代理对象，访问不用 .value</span></span><br><span class="line"><span class="keyword">const</span> user = <span class="title function_">reactive</span>(&#123; <span class="attr">name</span>: <span class="string">&#x27;joexin&#x27;</span>, <span class="attr">age</span>: <span class="number">28</span> &#125;)</span><br><span class="line">user.<span class="property">age</span>++</span><br></pre></td></tr></table></figure>
+
+<p>选择原则很简单：</p>
+<ul>
+<li><strong>基本类型</strong>（数字、字符串、布尔）只能用 <code>ref</code>。</li>
+<li><strong>对象和数组</strong>两个都能用。<code>reactive</code> 写起来顺手，但有个坑：解构或赋值会丢响应式。</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> state = <span class="title function_">reactive</span>(&#123; <span class="attr">count</span>: <span class="number">0</span> &#125;)</span><br><span class="line"><span class="keyword">let</span> &#123; count &#125; = state <span class="comment">// 解构出来的是普通数字，不再响应</span></span><br><span class="line">count++ <span class="comment">// state.count 不变</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>需要整体替换的对象用 <code>ref</code>，因为 <code>reactive</code> 重新赋值会断开代理：</li>
+</ul>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> list = <span class="title function_">ref</span>([])</span><br><span class="line">list.<span class="property">value</span> = <span class="keyword">await</span> <span class="title function_">fetchList</span>() <span class="comment">// 没问题</span></span><br></pre></td></tr></table></figure>
+
+<p>实际项目里我倾向于统一用 <code>ref</code>，心智负担小，模板里自动解包也不用写 <code>.value</code>。<code>reactive</code> 适合表单这种字段固定、只改属性不整体替换的场景。</p>
+<h2 id="computed-与-watch"><a href="#computed-与-watch" class="headerlink" title="computed 与 watch"></a>computed 与 watch</h2><p><code>computed</code> 是派生状态，有缓存，依赖不变就不重新计算：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; ref, computed &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> price = <span class="title function_">ref</span>(<span class="number">100</span>)</span><br><span class="line"><span class="keyword">const</span> quantity = <span class="title function_">ref</span>(<span class="number">2</span>)</span><br><span class="line"><span class="keyword">const</span> total = <span class="title function_">computed</span>(<span class="function">() =&gt;</span> price.<span class="property">value</span> * quantity.<span class="property">value</span>)</span><br></pre></td></tr></table></figure>
+
+<p><code>watch</code> 监听变化做副作用（发请求、写缓存、操作 DOM）：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; ref, watch &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> keyword = <span class="title function_">ref</span>(<span class="string">&#x27;&#x27;</span>)</span><br><span class="line"><span class="title function_">watch</span>(keyword, <span class="function">(<span class="params">newVal</span>) =&gt;</span> &#123;</span><br><span class="line">  <span class="title function_">fetchSearchResults</span>(newVal)</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>区别记一句话：<strong>能用 computed 算出来的，就别用 watch 去同步</strong>。watch 同步数据容易写出时序问题，computed 是声明式的，框架保证一致性。</p>
+<p>监听对象内部变化要加 <code>deep: true</code>，或者监听某个字段用 getter 写法：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">watch</span>(<span class="function">() =&gt;</span> user.<span class="property">age</span>, <span class="function">(<span class="params">age</span>) =&gt;</span> <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;年龄变了&#x27;</span>, age))</span><br></pre></td></tr></table></figure>
+
+<h2 id="抽-composable：把逻辑变成函数"><a href="#抽-composable：把逻辑变成函数" class="headerlink" title="抽 composable：把逻辑变成函数"></a>抽 composable：把逻辑变成函数</h2><p>composable 就是一个普通函数，内部用组合式 API，返回需要暴露的状态和方法。约定以 <code>use</code> 开头命名。</p>
+<p>先看一个最常见的：分页列表逻辑。每个列表页都要写页码、加载状态、数据、翻页方法，抽出来之后所有列表页共用：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// composables/usePagination.js</span></span><br><span class="line"><span class="keyword">import</span> &#123; ref &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">usePagination</span>(<span class="params">fetchFn, pageSize = <span class="number">10</span></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> list = <span class="title function_">ref</span>([])</span><br><span class="line">  <span class="keyword">const</span> page = <span class="title function_">ref</span>(<span class="number">1</span>)</span><br><span class="line">  <span class="keyword">const</span> total = <span class="title function_">ref</span>(<span class="number">0</span>)</span><br><span class="line">  <span class="keyword">const</span> loading = <span class="title function_">ref</span>(<span class="literal">false</span>)</span><br><span class="line"></span><br><span class="line">  <span class="keyword">async</span> <span class="keyword">function</span> <span class="title function_">load</span>(<span class="params"></span>) &#123;</span><br><span class="line">    loading.<span class="property">value</span> = <span class="literal">true</span></span><br><span class="line">    <span class="keyword">try</span> &#123;</span><br><span class="line">      <span class="keyword">const</span> res = <span class="keyword">await</span> <span class="title function_">fetchFn</span>(&#123; <span class="attr">page</span>: page.<span class="property">value</span>, pageSize &#125;)</span><br><span class="line">      list.<span class="property">value</span> = res.<span class="property">data</span></span><br><span class="line">      total.<span class="property">value</span> = res.<span class="property">total</span></span><br><span class="line">    &#125; <span class="keyword">finally</span> &#123;</span><br><span class="line">      loading.<span class="property">value</span> = <span class="literal">false</span></span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">nextPage</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">if</span> (page.<span class="property">value</span> * pageSize &lt; total.<span class="property">value</span>) &#123;</span><br><span class="line">      page.<span class="property">value</span>++</span><br><span class="line">      <span class="title function_">load</span>()</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">prevPage</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">if</span> (page.<span class="property">value</span> &gt; <span class="number">1</span>) &#123;</span><br><span class="line">      page.<span class="property">value</span>--</span><br><span class="line">      <span class="title function_">load</span>()</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> &#123; list, page, total, loading, load, nextPage, prevPage &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>组件里使用：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">&lt;script setup&gt;</span><br><span class="line">import &#123; onMounted &#125; from &#x27;vue&#x27;</span><br><span class="line">import &#123; usePagination &#125; from &#x27;./composables/usePagination&#x27;</span><br><span class="line">import &#123; getOrderList &#125; from &#x27;./api/order&#x27;</span><br><span class="line"></span><br><span class="line">const &#123; list, page, total, loading, load, nextPage, prevPage &#125; =</span><br><span class="line">  usePagination(getOrderList)</span><br><span class="line"></span><br><span class="line">onMounted(load)</span><br><span class="line">&lt;/script&gt;</span><br></pre></td></tr></table></figure>
+
+<p>再看一个带副作用清理的例子：监听窗口尺寸。composable 内部可以注册生命周期钩子，组件卸载时自动清理，调用方什么都不用管：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// composables/useWindowSize.js</span></span><br><span class="line"><span class="keyword">import</span> &#123; ref, onMounted, onUnmounted &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">useWindowSize</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> width = <span class="title function_">ref</span>(<span class="variable language_">window</span>.<span class="property">innerWidth</span>)</span><br><span class="line">  <span class="keyword">const</span> height = <span class="title function_">ref</span>(<span class="variable language_">window</span>.<span class="property">innerHeight</span>)</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">onResize</span>(<span class="params"></span>) &#123;</span><br><span class="line">    width.<span class="property">value</span> = <span class="variable language_">window</span>.<span class="property">innerWidth</span></span><br><span class="line">    height.<span class="property">value</span> = <span class="variable language_">window</span>.<span class="property">innerHeight</span></span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">onMounted</span>(<span class="function">() =&gt;</span> <span class="variable language_">window</span>.<span class="title function_">addEventListener</span>(<span class="string">&#x27;resize&#x27;</span>, onResize))</span><br><span class="line">  <span class="title function_">onUnmounted</span>(<span class="function">() =&gt;</span> <span class="variable language_">window</span>.<span class="title function_">removeEventListener</span>(<span class="string">&#x27;resize&#x27;</span>, onResize))</span><br><span class="line"></span><br><span class="line">  <span class="keyword">return</span> &#123; width, height &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>防抖也是高频复用逻辑，搜索框、输入校验都用得上：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// composables/useDebounce.js</span></span><br><span class="line"><span class="keyword">import</span> &#123; ref, watch &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">useDebounce</span>(<span class="params">source, delay = <span class="number">300</span></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> debounced = <span class="title function_">ref</span>(source.<span class="property">value</span>)</span><br><span class="line">  <span class="keyword">let</span> timer = <span class="literal">null</span></span><br><span class="line">  <span class="title function_">watch</span>(source, <span class="function">(<span class="params">val</span>) =&gt;</span> &#123;</span><br><span class="line">    <span class="built_in">clearTimeout</span>(timer)</span><br><span class="line">    timer = <span class="built_in">setTimeout</span>(<span class="function">() =&gt;</span> (debounced.<span class="property">value</span> = val), delay)</span><br><span class="line">  &#125;)</span><br><span class="line">  <span class="keyword">return</span> debounced</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> keyword = <span class="title function_">ref</span>(<span class="string">&#x27;&#x27;</span>)</span><br><span class="line"><span class="keyword">const</span> debouncedKeyword = <span class="title function_">useDebounce</span>(keyword, <span class="number">500</span>)</span><br><span class="line"><span class="title function_">watch</span>(debouncedKeyword, <span class="function">(<span class="params">val</span>) =&gt;</span> <span class="title function_">fetchSearchResults</span>(val))</span><br></pre></td></tr></table></figure>
+
+<h2 id="和-mixin-的区别"><a href="#和-mixin-的区别" class="headerlink" title="和 mixin 的区别"></a>和 mixin 的区别</h2><p>对比一下就知道为什么组合式 API 更好：</p>
+<ul>
+<li><strong>来源清楚</strong>：<code>const &#123; list, load &#125; = usePagination(...)</code>，变量从哪来一目了然；mixin 是隐式注入，冲突了才发现。</li>
+<li><strong>可以传参</strong>：composable 是函数，传不同的请求函数就复用同一套分页逻辑；mixin 是写死的。</li>
+<li><strong>可以组合</strong>：一个 composable 里能调用另一个 composable，拼装复杂逻辑；mixin 之间互相依赖会变成一团乱麻。</li>
+<li><strong>类型友好</strong>：普通函数的参数和返回值，TypeScript 推导得明明白白。</li>
+</ul>
+<h2 id="拆分原则"><a href="#拆分原则" class="headerlink" title="拆分原则"></a>拆分原则</h2><p>抽 composable 不是越细越好，几个经验：</p>
+<ol>
+<li><strong>按功能拆，不按技术拆</strong>。一个 composable 对应一个完整功能（分页、搜索、弹窗控制），而不是把所有 ref 放一个文件、所有方法放另一个。</li>
+<li><strong>出现第二次再抽</strong>。只用一次的逻辑留在组件里，第二个组件需要时再抽成 composable，避免过度抽象。</li>
+<li><strong>输入输出明确</strong>。参数传什么、返回什么，写清楚；不要在 composable 里直接操作 DOM 或依赖组件实例，保持它能独立测试。</li>
+<li><strong>副作用自己清理</strong>。注册了事件监听、定时器、订阅，就在 <code>onUnmounted</code> 里解绑，别把清理责任留给调用方。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>组合式 API 的价值不在语法新，而在组织方式：相关代码放一起，复用逻辑是普通函数。用熟 <code>ref</code>、<code>computed</code>、<code>watch</code> 三件套，再把重复出现的逻辑抽成 <code>useXxx</code>，组件文件会清爽很多，逻辑也能跨项目搬。Vue 2 的老项目如果暂时升不了 Vue 3，官方也有 <code>@vue/composition-api</code> 插件可以先用上这套写法。</p>
 
           
         
@@ -1310,566 +2054,6 @@
 
 
     
-      
-
-  
-
-  
-  
-  
-
-  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
-    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2020/03/10/vue-router/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="name" content="">
-      <meta itemprop="description" content="">
-      <meta itemprop="image" content="/images/avatar.png">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Xin'Blog">
-    </span>
-
-    
-      <header class="post-header">
-
-        
-        
-          <h2 class="post-title" itemprop="name headline">
-            
-            
-              
-                
-                <a class="post-title-link" href="/2020/03/10/vue-router/" itemprop="url">
-                  Vue路由使用以及参数传递
-                </a>
-              
-            
-          </h2>
-        
-
-        <div class="post-meta">
-          <span class="post-time">
-            
-              <span class="post-meta-item-icon">
-                <i class="fa fa-calendar-o"></i>
-              </span>
-              
-                <span class="post-meta-item-text">Posted on</span>
-              
-              <time title="Post created" itemprop="dateCreated datePublished" datetime="2020-03-10T00:00:00+08:00">
-                2020-03-10
-              </time>
-            
-
-            
-
-            
-          </span>
-
-          
-
-          
-            
-          
-
-          
-          
-
-          
-
-          
-
-          
-
-        </div>
-      </header>
-    
-
-
-    <div class="post-body" itemprop="articleBody">
-
-      
-      
-
-      
-        
-          
-            <h3 id="Vue路由使用以及参数传递"><a href="#Vue路由使用以及参数传递" class="headerlink" title="Vue路由使用以及参数传递"></a>Vue路由使用以及参数传递</h3><ul>
-<li><p>安装</p>
-<ul>
-<li>npm install vue-router</li>
-</ul>
-</li>
-<li><p>简单操作使用</p>
-  <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">import Vue from &#x27;vue&#x27;</span><br><span class="line">import VueRouter from &#x27;vue-router&#x27;</span><br><span class="line"></span><br><span class="line">Vue.use(VueRouter)</span><br></pre></td></tr></table></figure></li>
-<li><p>vue-router操作使用分解</p>
-  <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">&lt;div id=&quot;app&quot;&gt;</span><br><span class="line">    &lt;h1&gt;Hello App!&lt;/h1&gt;</span><br><span class="line">    &lt;p&gt;</span><br><span class="line">        &lt;!-- 使用 router-link 组件来导航，通过传入 `to` 属性指定链接，&lt;router-link&gt; 默认会被渲染成一个 `&lt;a&gt;` 标签 --&gt;</span><br><span class="line">        &lt;router-link to=&quot;/foo&quot;&gt;Go to Foo&lt;/router-link&gt;</span><br><span class="line">        &lt;router-link to=&quot;/bar&quot;&gt;Go to Bar&lt;/router-link&gt;</span><br><span class="line">    &lt;/p&gt;</span><br><span class="line">    &lt;!-- 路由出口，路由匹配到的组件将渲染在这里 --&gt;</span><br><span class="line">    &lt;router-view&gt;&lt;/router-view&gt;</span><br><span class="line">&lt;/div&gt;</span><br></pre></td></tr></table></figure></li>
-<li><p>定义路由 每个路由即为一个组件</p>
-  <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">const routes = [</span><br><span class="line">    &#123; path: &#x27;/foo&#x27;, component: Foo &#125;,</span><br><span class="line">    &#123; path: &#x27;/bar&#x27;, component: Bar &#125;</span><br><span class="line">]</span><br></pre></td></tr></table></figure></li>
-<li><p>创建router实例</p>
-  <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">const router = new VueRouter(&#123;</span><br><span class="line">    routes // （缩写）相当于 routes: routes</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure></li>
-<li><p>创建和挂载根实例</p>
-  <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">const app = new Vue(&#123;</span><br><span class="line">　　el:&#x27;#app&#x27;,</span><br><span class="line">　　router</span><br><span class="line">&#125;)  </span><br></pre></td></tr></table></figure></li>
-<li><p>vue-router默认是hash模式,url:<a target="_blank" rel="noopener" href="http://localhost:8000/#/hello">http://localhost:8000/#/hello</a><br> 如果想取消掉#,可以使用history模式，这样可以利用 history.pushState API完成url跳转无需重新加载页面</p>
-  <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">const router = new VueRouter(&#123;</span><br><span class="line">    mode: &#x27;history&#x27;,</span><br><span class="line">    routes: [...]</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
-<p>那么url::<a target="_blank" rel="noopener" href="http://localhost:8000/hello">http://localhost:8000/hello</a><br>如果使用history模式,服务器端需要进行一些配置才可以,否则直接访问带参数的路由地址会返回404</p>
-</li>
-<li><p>一些服务器端的配置</p>
-</li>
-<li><p>apache 需要修改配置<br>在项目目录下新建.htaccess文件(跟index.html同级)</p>
- <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">&lt;IfModule mod_rewrite.c&gt;</span><br><span class="line">    RewriteEngine On</span><br><span class="line">    RewriteBase /ibms/</span><br><span class="line">    RewriteRule ^index\.html$ - [L]</span><br><span class="line">    RewriteCond %&#123;REQUEST_FILENAME&#125; !-f</span><br><span class="line">    RewriteCond %&#123;REQUEST_FILENAME&#125; !-d</span><br><span class="line">    RewriteRule . /ibms/index.html [L]</span><br><span class="line">&lt;/IfModule&gt;</span><br></pre></td></tr></table></figure>
-<p> 记得重启apache服务器</p>
-</li>
-<li><p>nginx</p>
- <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">location / &#123;</span><br><span class="line">    try_files $uri $uri/ /index.html;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></li>
-<li><p>IIS服务器配置 <font color=red>注意:</font>IIS需要安装重写工具</p>
- <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span><br><span class="line">&lt;configuration&gt;</span><br><span class="line">    &lt;system.webServer&gt;</span><br><span class="line">        &lt;rewrite&gt;</span><br><span class="line">        &lt;rules&gt;</span><br><span class="line">            &lt;rule name=&quot;ReactRouter&quot; patternSyntax=&quot;ECMAScript&quot; stopProcessing=&quot;true&quot;&gt;</span><br><span class="line">            &lt;match url=&quot;.*&quot; /&gt;</span><br><span class="line">            &lt;conditions&gt;</span><br><span class="line">                &lt;add input=&quot;&#123;HTTP_METHOD&#125;&quot; pattern=&quot;^GET$&quot; /&gt;</span><br><span class="line">                &lt;add input=&quot;&#123;HTTP_ACCEPT&#125;&quot; pattern=&quot;^text/html&quot; /&gt;</span><br><span class="line">                &lt;add input=&quot;&#123;REQUEST_FILENAME&#125;&quot; matchType=&quot;IsFile&quot; negate=&quot;true&quot; /&gt;</span><br><span class="line">            &lt;/conditions&gt;</span><br><span class="line">            &lt;action type=&quot;Rewrite&quot; url=&quot;/index.html&quot; /&gt;</span><br><span class="line">            &lt;/rule&gt;</span><br><span class="line">        &lt;/rules&gt;</span><br><span class="line">        &lt;/rewrite&gt;</span><br><span class="line">&lt;/system.webServer&gt;</span><br><span class="line">&lt;/configuration&gt;</span><br></pre></td></tr></table></figure></li>
-</ul>
-<pre><code>为了防止404报错信息,可以在路由中配置
-    <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">const router = new VueRouter(&#123;</span><br><span class="line">    mode: &#x27;history&#x27;,</span><br><span class="line">    routes: [</span><br><span class="line">        &#123; path: &#x27;*&#x27;, component: NotFoundComponent &#125;</span><br><span class="line">    ]</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
-</code></pre>
-<ul>
-<li><p>重定向和别名</p>
-<ul>
-<li>重定向通过 routes 配置来完成，下面例子是从 &#x2F;a 重定向到 &#x2F;b</li>
-</ul>
-  <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">const router = new VueRouter(&#123;</span><br><span class="line">    routes: [</span><br><span class="line">        &#123; path: &#x27;/a&#x27;, redirect: &#x27;/b&#x27; &#125;</span><br><span class="line">    ]</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
-<p>  重定向的目标也可以是一个命名的路由：<br>  <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">const router = new VueRouter(&#123;</span><br><span class="line">    routes: [</span><br><span class="line">        &#123; path: &#x27;/a&#x27;, redirect: &#123; name: &#x27;foo&#x27; &#125;&#125;</span><br><span class="line">    ]</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure></p>
-</li>
-</ul>
-
-          
-        
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <footer class="post-footer">
-      
-
-      
-
-      
-
-      
-      
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-
-
-    
-      
-
-  
-
-  
-  
-  
-
-  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
-    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2019/05/24/es6/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="name" content="">
-      <meta itemprop="description" content="">
-      <meta itemprop="image" content="/images/avatar.png">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Xin'Blog">
-    </span>
-
-    
-      <header class="post-header">
-
-        
-        
-          <h2 class="post-title" itemprop="name headline">
-            
-            
-              
-                
-                <a class="post-title-link" href="/2019/05/24/es6/" itemprop="url">
-                  ES6基本语法
-                </a>
-              
-            
-          </h2>
-        
-
-        <div class="post-meta">
-          <span class="post-time">
-            
-              <span class="post-meta-item-icon">
-                <i class="fa fa-calendar-o"></i>
-              </span>
-              
-                <span class="post-meta-item-text">Posted on</span>
-              
-              <time title="Post created" itemprop="dateCreated datePublished" datetime="2019-05-24T00:00:00+08:00">
-                2019-05-24
-              </time>
-            
-
-            
-
-            
-          </span>
-
-          
-
-          
-            
-          
-
-          
-          
-
-          
-
-          
-
-          
-
-        </div>
-      </header>
-    
-
-
-    <div class="post-body" itemprop="articleBody">
-
-      
-      
-
-      
-        
-          
-            <h4 id="ES6基本语法"><a href="#ES6基本语法" class="headerlink" title="ES6基本语法"></a>ES6基本语法</h4><ol>
-<li>let</li>
-</ol>
-<p>let作用域只限于当前代码块</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    let a = 12;</span><br><span class="line">&#125;</span><br><span class="line">console.log(a);  //报错啦</span><br></pre></td></tr></table></figure>
-
-<p>let声明的变量作用域不会被提升</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    console.log(a);  //报错</span><br><span class="line">    let a = 12;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>在相同的作用域下不能声明相同的变量</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">  let a = 10;</span><br><span class="line">  let a = 11;  //报错    </span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>for循环体现let的父子作用域</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">//使用var声明，需要用到“闭包”</span><br><span class="line">  var btns = document.querySelectorAll(&quot;button&quot;);</span><br><span class="line">    for(var i=0;i&lt;btns.length;i++)&#123;</span><br><span class="line">    （function(i)&#123;</span><br><span class="line">         btns[i].onclick= function ()&#123;</span><br><span class="line">          alert(&quot;点击了&quot;+i+&quot;个按钮&quot;)</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;)(i);</span><br><span class="line">  &#125;</span><br><span class="line">  </span><br><span class="line">  //let声明</span><br><span class="line">   let btns = document.querySelectorAll(&quot;button&quot;);</span><br><span class="line">    for(let i=0;i&lt;btns.length;i++)&#123;</span><br><span class="line">        btns[i].onclick= function ()&#123;</span><br><span class="line">          alert(&quot;点击了&quot;+i+&quot;个按钮&quot;)</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
-<ol start="2">
-<li>const</li>
-</ol>
-<p>1 &gt;  const作用域只限于当前代码块</p>
-<p>2 &gt;  const声明的变量作用域不会被提升</p>
-<p>3 &gt; 在相同的作用域下不能重复声明</p>
-<p>4 &gt; 声明的同时必须赋值，声明后值无法改变</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">&#123;   </span><br><span class="line">    const b; //报错</span><br><span class="line">    </span><br><span class="line">    const a = 123;</span><br><span class="line">    a = 222; //报错</span><br><span class="line">    </span><br><span class="line">&#125; </span><br></pre></td></tr></table></figure>
-
-
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    const obj = &#123;</span><br><span class="line">        name:&quot;lisi&quot;</span><br><span class="line">     &#125;</span><br><span class="line">    console.log(obj.name); //lisi</span><br><span class="line">    </span><br><span class="line">    obj.name = &quot;joexin&quot;;</span><br><span class="line">    console.log(obj.name);//joexin</span><br><span class="line">&#125;</span><br><span class="line">//在上面中定义的是一个常量对象，对象是储存在内存的“堆区”，通过一个地址描述出来，在“栈区”关联此地址。所以，obj存储的是地址，而不是值，是可以做修改的。</span><br></pre></td></tr></table></figure>
-          
-        
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <footer class="post-footer">
-      
-
-      
-
-      
-
-      
-      
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-
-
-    
-      
-
-  
-
-  
-  
-  
-
-  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
-    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2019/02/22/Hello/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="name" content="">
-      <meta itemprop="description" content="">
-      <meta itemprop="image" content="/images/avatar.png">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Xin'Blog">
-    </span>
-
-    
-      <header class="post-header">
-
-        
-        
-          <h2 class="post-title" itemprop="name headline">
-            
-            
-              
-                
-                <a class="post-title-link" href="/2019/02/22/Hello/" itemprop="url">
-                  Hello
-                </a>
-              
-            
-          </h2>
-        
-
-        <div class="post-meta">
-          <span class="post-time">
-            
-              <span class="post-meta-item-icon">
-                <i class="fa fa-calendar-o"></i>
-              </span>
-              
-                <span class="post-meta-item-text">Posted on</span>
-              
-              <time title="Post created" itemprop="dateCreated datePublished" datetime="2019-02-22T00:00:00+08:00">
-                2019-02-22
-              </time>
-            
-
-            
-
-            
-          </span>
-
-          
-
-          
-            
-          
-
-          
-          
-
-          
-
-          
-
-          
-
-        </div>
-      </header>
-    
-
-
-    <div class="post-body" itemprop="articleBody">
-
-      
-      
-
-      
-        
-          
-            
-          
-        
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <footer class="post-footer">
-      
-
-      
-
-      
-
-      
-      
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-
-
-    
-      
-
-  
-
-  
-  
-  
-
-  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
-    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2019/02/22/hello-world/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="name" content="">
-      <meta itemprop="description" content="">
-      <meta itemprop="image" content="/images/avatar.png">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Xin'Blog">
-    </span>
-
-    
-      <header class="post-header">
-
-        
-        
-          <h2 class="post-title" itemprop="name headline">
-            
-            
-              
-                
-                <a class="post-title-link" href="/2019/02/22/hello-world/" itemprop="url">
-                  Hello World
-                </a>
-              
-            
-          </h2>
-        
-
-        <div class="post-meta">
-          <span class="post-time">
-            
-              <span class="post-meta-item-icon">
-                <i class="fa fa-calendar-o"></i>
-              </span>
-              
-                <span class="post-meta-item-text">Posted on</span>
-              
-              <time title="Post created" itemprop="dateCreated datePublished" datetime="2019-02-22T00:00:00+08:00">
-                2019-02-22
-              </time>
-            
-
-            
-
-            
-          </span>
-
-          
-
-          
-            
-          
-
-          
-          
-
-          
-
-          
-
-          
-
-        </div>
-      </header>
-    
-
-
-    <div class="post-body" itemprop="articleBody">
-
-      
-      
-
-      
-        
-          
-            <p>Welcome to <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a target="_blank" rel="noopener" href="https://hexo.io/docs/">documentation</a> for more info. If you get any problems when using Hexo, you can find the answer in <a target="_blank" rel="noopener" href="https://hexo.io/docs/troubleshooting.html">troubleshooting</a> or you can ask me on <a target="_blank" rel="noopener" href="https://github.com/hexojs/hexo/issues">GitHub</a>.</p>
-<h2 id="Quick-Start"><a href="#Quick-Start" class="headerlink" title="Quick Start"></a>Quick Start</h2><h3 id="Create-a-new-post"><a href="#Create-a-new-post" class="headerlink" title="Create a new post"></a>Create a new post</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo new <span class="string">&quot;My New Post&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/writing.html">Writing</a></p>
-<h3 id="Run-server"><a href="#Run-server" class="headerlink" title="Run server"></a>Run server</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo server</span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/server.html">Server</a></p>
-<h3 id="Generate-static-files"><a href="#Generate-static-files" class="headerlink" title="Generate static files"></a>Generate static files</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo generate</span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/generating.html">Generating</a></p>
-<h3 id="Deploy-to-remote-sites"><a href="#Deploy-to-remote-sites" class="headerlink" title="Deploy to remote sites"></a>Deploy to remote sites</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo deploy</span><br></pre></td></tr></table></figure>
-
-<p>More info: <a target="_blank" rel="noopener" href="https://hexo.io/docs/deployment.html">Deployment</a></p>
-
-          
-        
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <div>
-      
-    </div>
-
-    <footer class="post-footer">
-      
-
-      
-
-      
-
-      
-      
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-
-
-    
   </section>
 
   
@@ -1919,7 +2103,7 @@
           
             <div class="site-state-item site-state-posts">
               <a href="/archives">
-                <span class="site-state-item-count">14</span>
+                <span class="site-state-item-count">17</span>
                 <span class="site-state-item-name">posts</span>
               </a>
             </div>
@@ -1941,7 +2125,7 @@
             
             <div class="site-state-item site-state-tags">
               <a href="/tags/index.html">
-                <span class="site-state-item-count">24</span>
+                <span class="site-state-item-count">30</span>
                 <span class="site-state-item-name">tags</span>
               </a>
             </div>

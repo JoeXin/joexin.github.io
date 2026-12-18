@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://www.joexin.cn/contact/index.html</loc>
+    <loc>https://joexin.cn/privacy/index.html</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -11,7 +11,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/about/index.html</loc>
+    <loc>https://joexin.cn/contact/index.html</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -20,7 +20,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/privacy/index.html</loc>
+    <loc>https://joexin.cn/about/index.html</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -29,7 +29,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2020/03/10/vue-router/</loc>
+    <loc>https://joexin.cn/2020/03/10/vue-router/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -38,7 +38,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/categories/index.html</loc>
+    <loc>https://joexin.cn/categories/index.html</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -47,7 +47,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/tags/index.html</loc>
+    <loc>https://joexin.cn/tags/index.html</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -56,7 +56,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2017/07/18/uploadGithub/</loc>
+    <loc>https://joexin.cn/2017/07/18/uploadGithub/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -65,7 +65,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2017/05/29/Jsjump/</loc>
+    <loc>https://joexin.cn/2019/02/22/Hello/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -74,7 +74,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2019/05/24/clickgithub/</loc>
+    <loc>https://joexin.cn/2019/05/24/es6/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -83,7 +83,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2019/05/24/es6/</loc>
+    <loc>https://joexin.cn/2017/05/29/Jsjump/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -92,7 +92,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2017/05/25/first/</loc>
+    <loc>https://joexin.cn/2019/05/24/clickgithub/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -101,7 +101,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2019/02/22/Hello/</loc>
+    <loc>https://joexin.cn/2017/05/25/first/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -110,7 +110,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2019/02/22/hello-world/</loc>
+    <loc>https://joexin.cn/2025/06/04/nest/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -119,7 +119,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2025/06/04/nest/</loc>
+    <loc>https://joexin.cn/2019/02/22/hello-world/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -128,7 +128,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/2018/06/23/time/</loc>
+    <loc>https://joexin.cn/2018/06/23/time/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -137,7 +137,7 @@
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/404/404.html</loc>
+    <loc>https://joexin.cn/404/404.html</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -147,7 +147,7 @@
   
 
   <url>
-    <loc>https://www.joexin.cn/</loc>
+    <loc>https://joexin.cn/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -155,49 +155,49 @@
 
   
   <url>
-    <loc>https://www.joexin.cn/tags/JavaScript/</loc>
+    <loc>https://joexin.cn/tags/%E9%9A%8F%E7%AC%94/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/tags/GitHub/</loc>
+    <loc>https://joexin.cn/tags/es6/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/tags/es6/</loc>
+    <loc>https://joexin.cn/tags/JavaScript/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/tags/Markdown/</loc>
+    <loc>https://joexin.cn/tags/GitHub/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/tags/%E9%9A%8F%E7%AC%94/</loc>
+    <loc>https://joexin.cn/tags/Markdown/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/tags/%E5%90%8E%E5%8F%B0/</loc>
+    <loc>https://joexin.cn/tags/%E5%90%8E%E5%8F%B0/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://www.joexin.cn/tags/Github/</loc>
+    <loc>https://joexin.cn/tags/Github/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>

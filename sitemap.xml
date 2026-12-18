@@ -2,6 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
+    <loc>https://joexin.cn/2026/11/20/chunk-upload/</loc>
+    
+    <lastmod>2026-12-18</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://joexin.cn/2026/09/05/nginx-reverse-proxy-https/</loc>
     
     <lastmod>2026-12-18</lastmod>
@@ -48,15 +57,6 @@
   
   <url>
     <loc>https://joexin.cn/privacy/index.html</loc>
-    
-    <lastmod>2026-12-18</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://joexin.cn/2026/12/18/chunk-upload/</loc>
     
     <lastmod>2026-12-18</lastmod>
     
@@ -260,14 +260,14 @@
   </url>
   
   <url>
-    <loc>https://joexin.cn/tags/Markdown/</loc>
+    <loc>https://joexin.cn/tags/es6/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://joexin.cn/tags/es6/</loc>
+    <loc>https://joexin.cn/tags/Markdown/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -344,13 +344,6 @@
   </url>
   
   <url>
-    <loc>https://joexin.cn/tags/axios/</loc>
-    <lastmod>2026-12-18</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://joexin.cn/tags/Nginx/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -372,14 +365,7 @@
   </url>
   
   <url>
-    <loc>https://joexin.cn/tags/Github/</loc>
-    <lastmod>2026-12-18</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://joexin.cn/tags/Vue/</loc>
+    <loc>https://joexin.cn/tags/axios/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -415,6 +401,20 @@
   
   <url>
     <loc>https://joexin.cn/tags/%E5%8F%82%E6%95%B0%E6%A0%A1%E9%AA%8C/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://joexin.cn/tags/Github/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://joexin.cn/tags/Vue/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>

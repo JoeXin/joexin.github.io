@@ -92,12 +92,12 @@
 <meta name="description" content="上传一个几百 MB 的文件，如果直接一个请求发出去，会遇到一串问题：请求超时、网络抖一下全盘重来、服务器对单个请求体大小有限制、进度条只能等全部传完才动。分片上传就是为了解决这些问题：把文件切成小块逐个上传，失败了只重传失败的那块，传过的块不用再传，进度也能精确到每一块。 这篇把前端侧的完整实现整理出来：切片、算 hash、并发控制、断点续传、暂停恢复，再配上后端接口的设计约定。 核心思路整个流程">
 <meta property="og:type" content="article">
 <meta property="og:title" content="前端大文件分片上传与断点续传完整实现">
-<meta property="og:url" content="https://joexin.cn/2026/12/18/chunk-upload/index.html">
+<meta property="og:url" content="https://joexin.cn/2026/11/20/chunk-upload/index.html">
 <meta property="og:site_name" content="Xin&#39;Blog">
 <meta property="og:description" content="上传一个几百 MB 的文件，如果直接一个请求发出去，会遇到一串问题：请求超时、网络抖一下全盘重来、服务器对单个请求体大小有限制、进度条只能等全部传完才动。分片上传就是为了解决这些问题：把文件切成小块逐个上传，失败了只重传失败的那块，传过的块不用再传，进度也能精确到每一块。 这篇把前端侧的完整实现整理出来：切片、算 hash、并发控制、断点续传、暂停恢复，再配上后端接口的设计约定。 核心思路整个流程">
 <meta property="og:locale">
-<meta property="article:published_time" content="2026-12-17T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-18T05:21:32.084Z">
+<meta property="article:published_time" content="2026-11-19T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T05:34:43.489Z">
 <meta property="article:author" content="Joe Xin">
 <meta property="article:tag" content="JavaScript">
 <meta property="article:tag" content="前端">
@@ -131,7 +131,7 @@
 
 
 
-  <link rel="canonical" href="https://joexin.cn/2026/12/18/chunk-upload/"/>
+  <link rel="canonical" href="https://joexin.cn/2026/11/20/chunk-upload/"/>
 
 
 
@@ -317,7 +317,7 @@
   
 
   <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
-    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2026/12/18/chunk-upload/">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2026/11/20/chunk-upload/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="name" content="">
@@ -353,8 +353,8 @@
               
                 <span class="post-meta-item-text">发表于</span>
               
-              <time title="创建于" itemprop="dateCreated datePublished" datetime="2026-12-18T00:00:00+08:00">
-                2026-12-18
+              <time title="创建于" itemprop="dateCreated datePublished" datetime="2026-11-20T00:00:00+08:00">
+                2026-11-20
               </time>
             
 

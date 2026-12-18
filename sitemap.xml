@@ -2,6 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
+    <loc>https://joexin.cn/2017/05/28/Jsjump/</loc>
+    
+    <lastmod>2026-12-18</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://joexin.cn/2026/11/19/chunk-upload/</loc>
     
     <lastmod>2026-12-18</lastmod>
@@ -137,6 +146,15 @@
   </url>
   
   <url>
+    <loc>https://joexin.cn/404/404.html</loc>
+    
+    <lastmod>2026-12-18</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://joexin.cn/about/index.html</loc>
     
     <lastmod>2026-12-18</lastmod>
@@ -174,24 +192,6 @@
   
   <url>
     <loc>https://joexin.cn/tags/index.html</loc>
-    
-    <lastmod>2026-12-18</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://joexin.cn/2017/05/28/Jsjump/</loc>
-    
-    <lastmod>2026-12-18</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://joexin.cn/404/404.html</loc>
     
     <lastmod>2026-12-18</lastmod>
     

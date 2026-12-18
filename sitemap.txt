@@ -1,3 +1,4 @@
+https://joexin.cn/2017/05/28/Jsjump/
 https://joexin.cn/2026/11/19/chunk-upload/
 https://joexin.cn/2025/12/23/clickgithub/
 https://joexin.cn/2019/05/23/es6-basic/
@@ -13,13 +14,12 @@ https://joexin.cn/2017/07/17/uploadGithub/
 https://joexin.cn/2020/03/09/vue-router/
 https://joexin.cn/2026/02/04/vue3-composables/
 https://joexin.cn/2026/08/01/websocket-heartbeat/
+https://joexin.cn/404/404.html
 https://joexin.cn/about/index.html
 https://joexin.cn/categories/index.html
 https://joexin.cn/contact/index.html
 https://joexin.cn/privacy/index.html
 https://joexin.cn/tags/index.html
-https://joexin.cn/2017/05/28/Jsjump/
-https://joexin.cn/404/404.html
 https://joexin.cn/2026/12/18/springboot/
 https://joexin.cn/
 https://joexin.cn/tags/JavaScript/

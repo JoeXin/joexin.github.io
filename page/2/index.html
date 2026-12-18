@@ -313,6 +313,381 @@
   
 
   <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2018/06/23/time/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                
+                <a class="post-title-link" href="/2018/06/23/time/" itemprop="url">
+                  工作中用到的时间函数
+                </a>
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">Posted on</span>
+              
+              <time title="Post created" itemprop="dateCreated datePublished" datetime="2018-06-23T00:00:00+08:00">
+                2018-06-23
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        
+          
+            <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br></pre></td><td class="code"><pre><span class="line">/**</span><br><span class="line"> * 获取当前时间</span><br><span class="line"> */</span><br><span class="line">function getDate() &#123;</span><br><span class="line">    return new Date();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">/**</span><br><span class="line"> * 格式化当前时间</span><br><span class="line"> * @param &#123;*&#125; value </span><br><span class="line"> */</span><br><span class="line">function getFormatDate(value) &#123;</span><br><span class="line">    var date = new Date(value);</span><br><span class="line">    var year = date.getFullYear();</span><br><span class="line">    var month = date.getMonth() + 1;</span><br><span class="line">    month = month &lt; 9 ? &#x27;0&#x27;+ month : month</span><br><span class="line">    var day = date.getDate();</span><br><span class="line">    day = day &lt; 9 ? &#x27;0&#x27;+ day : day</span><br><span class="line">    var hours = date.getHours();</span><br><span class="line">    hours = hours &lt; 9 ? &#x27;0&#x27;+ hours : hours</span><br><span class="line">    var minutes = date.getMinutes();</span><br><span class="line">    minutes = minutes &lt; 9 ? &#x27;0&#x27;+ minutes : minutes</span><br><span class="line">    var seconds = date.getSeconds();</span><br><span class="line">    seconds = seconds &lt; 9 ? &#x27;0&#x27;+ seconds : seconds</span><br><span class="line">    return year + &#x27;/&#x27; + month + &#x27;/&#x27; + day + &#x27; &#x27; + hours + &#x27;:&#x27; + minutes + &quot;:&quot; + seconds;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">/**</span><br><span class="line"> * 获取当月第一天</span><br><span class="line"> */</span><br><span class="line">function getFirstMonthday()&#123;</span><br><span class="line">    var date=new Date();</span><br><span class="line">    var firstmonthday=date.setDate(1);</span><br><span class="line">    return getFormatDate(firstmonthday);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">/**</span><br><span class="line"> * 日期比较大小(获取天数)</span><br><span class="line"> */</span><br><span class="line">function getDays(fday, tday) &#123;</span><br><span class="line">    var fday = new Date(fday);</span><br><span class="line">    var tday = new Date(tday);</span><br><span class="line">    var times = fday.getTime() - tday.getTime();</span><br><span class="line">    var day = times / (1000 * 60 * 60 * 24);</span><br><span class="line">    return parseInt(day)</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">/**</span><br><span class="line"> * 判断是否为同一年</span><br><span class="line"> */</span><br><span class="line">function isSameYear(s, e) &#123;</span><br><span class="line">    var startyear = &quot;&quot;, endyear = &quot;&quot;;</span><br><span class="line">    startyear = new Date(s).getFullYear();</span><br><span class="line">    endyear = new Date(e).getFullYear();</span><br><span class="line">    if (endyear != startyear) &#123;</span><br><span class="line">        return true;</span><br><span class="line">    &#125; else &#123;</span><br><span class="line">        return false;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+          
+        
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+
+      
+
+      
+
+      
+      
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+
+
+    
+      
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2017/07/18/uploadGithub/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                
+                <a class="post-title-link" href="/2017/07/18/uploadGithub/" itemprop="url">
+                  本地上传到Github
+                </a>
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">Posted on</span>
+              
+              <time title="Post created" itemprop="dateCreated datePublished" datetime="2017-07-18T00:00:00+08:00">
+                2017-07-18
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        
+          
+            <h2 id="本地上传到github的步骤说明"><a href="#本地上传到github的步骤说明" class="headerlink" title="本地上传到github的步骤说明"></a>本地上传到github的步骤说明</h2><h5 id="第一步：-建立git仓库"><a href="#第一步：-建立git仓库" class="headerlink" title="第一步： 建立git仓库"></a>第一步： 建立git仓库</h5><p><code>git init</code></p>
+<h5 id="第二步：-将项目的所有文件添加到仓库中"><a href="#第二步：-将项目的所有文件添加到仓库中" class="headerlink" title="第二步： 将项目的所有文件添加到仓库中"></a>第二步： 将项目的所有文件添加到仓库中</h5><p><code>git add .</code></p>
+<p>如果想添加特定的文件，把.换成特定的文件名即可。</p>
+<h4 id="第三步：-将add-文件commint-到仓库中去"><a href="#第三步：-将add-文件commint-到仓库中去" class="headerlink" title="第三步： 将add 文件commint 到仓库中去"></a>第三步： 将add 文件commint 到仓库中去</h4><p><code>git commint -m ‘注释语句’</code></p>
+<h5 id="第四步：在github-上创建自己的repository"><a href="#第四步：在github-上创建自己的repository" class="headerlink" title="第四步：在github 上创建自己的repository"></a>第四步：在github 上创建自己的repository</h5><h5 id="第五步：将本地的仓库关联到githhub上"><a href="#第五步：将本地的仓库关联到githhub上" class="headerlink" title="第五步：将本地的仓库关联到githhub上"></a>第五步：将本地的仓库关联到githhub上</h5><h5 id="第六步：-上传前，要记得pull-一下"><a href="#第六步：-上传前，要记得pull-一下" class="headerlink" title="第六步： 上传前，要记得pull 一下."></a>第六步： 上传前，要记得pull 一下.</h5><p><code>git pull origin master</code> </p>
+<h5 id="第七步：上传代码到github远程仓库"><a href="#第七步：上传代码到github远程仓库" class="headerlink" title="第七步：上传代码到github远程仓库"></a>第七步：上传代码到github远程仓库</h5><p><code>git push -u origin master</code></p>
+<p>执行完后，如果没有异常，等待执行完就上传成功了，中间可能会让你输入Username和Password，你只要输入github的账号和密码就行了</p>
+
+          
+        
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+
+      
+
+      
+
+      
+      
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+
+
+    
+      
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2017/05/29/Jsjump/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                
+                <a class="post-title-link" href="/2017/05/29/Jsjump/" itemprop="url">
+                  Js页面跳转的几种方式
+                </a>
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">Posted on</span>
+              
+              <time title="Post created" itemprop="dateCreated datePublished" datetime="2017-05-29T00:00:00+08:00">
+                2017-05-29
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        
+          
+            <h3 id="Js页面跳转的几种方式"><a href="#Js页面跳转的几种方式" class="headerlink" title="Js页面跳转的几种方式"></a>Js页面跳转的几种方式</h3><h4 id="第一种"><a href="#第一种" class="headerlink" title="第一种"></a>第一种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	window.location.href=&#x27;https://www.baidu.com&#x27;</span><br><span class="line">&lt;/script&gt; </span><br></pre></td></tr></table></figure>
+
+<h4 id="第二种"><a href="#第二种" class="headerlink" title="第二种"></a>第二种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	window.history.back(-1);</span><br><span class="line">&lt;/script&gt;  </span><br></pre></td></tr></table></figure>
+
+<h4 id="第三种"><a href="#第三种" class="headerlink" title="第三种"></a>第三种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	window.navigate(&quot;top.jsp&quot;);</span><br><span class="line">&lt;/script&gt;  </span><br></pre></td></tr></table></figure>
+<p> <strong>这种只支持IE浏览器</strong></p>
+<h4 id="第四种"><a href="#第四种" class="headerlink" title="第四种"></a>第四种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	self.location=&#x27;top.htm&#x27;;</span><br><span class="line">&lt;/script&gt;     </span><br></pre></td></tr></table></figure>
+
+<h4 id="第五种"><a href="#第五种" class="headerlink" title="第五种"></a>第五种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	top.location=&#x27;xx.jsp&#x27;;</span><br><span class="line">&lt;/script&gt;  </span><br></pre></td></tr></table></figure>
+          
+        
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+
+      
+
+      
+
+      
+      
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+
+
+    
+      
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
     <link itemprop="mainEntityOfPage" href="https://joexin.cn/2017/05/25/first/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
@@ -539,7 +914,7 @@
           
             <div class="site-state-item site-state-posts">
               <a href="/archives">
-                <span class="site-state-item-count">11</span>
+                <span class="site-state-item-count">14</span>
                 <span class="site-state-item-name">posts</span>
               </a>
             </div>
@@ -550,7 +925,7 @@
             
             <div class="site-state-item site-state-categories">
               <a href="/categories/index.html">
-                <span class="site-state-item-count">2</span>
+                <span class="site-state-item-count">3</span>
                 <span class="site-state-item-name">categories</span>
               </a>
             </div>
@@ -561,7 +936,7 @@
             
             <div class="site-state-item site-state-tags">
               <a href="/tags/index.html">
-                <span class="site-state-item-count">12</span>
+                <span class="site-state-item-count">24</span>
                 <span class="site-state-item-name">tags</span>
               </a>
             </div>

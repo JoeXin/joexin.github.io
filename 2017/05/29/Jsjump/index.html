@@ -91,15 +91,15 @@
 
 
 
-<meta name="description" content="Js页面跳转的几种方式第一种123&lt;script language&#x3D;&quot;javascript&quot;&gt; 	window.location.href&#x3D;&#x27;https:&#x2F;&#x2F;www.baidu.com&#x27;&lt;&#x2F;script&gt;   第二种123&lt;script language&#x3D;&quot;javascript&quot;&gt; 	window.hi">
+<meta name="description" content="页面跳转是前端最基础的操作，但写法不止一种，不同写法在浏览器历史记录、是否可后退、新开窗口等方面行为完全不同。用错了就会出现“点后退又跳回登录页”“跳转后表单重复提交”这类问题。这篇把常用的跳转方式和各自适用场景整理一遍。 location.href：最常用的跳转给 window.location.href 赋值，浏览器就会跳到新地址，并在历史记录里留下一条，用户可以后退回来： 12window.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Js页面跳转的几种方式">
 <meta property="og:url" content="https://joexin.cn/2017/05/29/Jsjump/index.html">
 <meta property="og:site_name" content="Xin&#39;Blog">
-<meta property="og:description" content="Js页面跳转的几种方式第一种123&lt;script language&#x3D;&quot;javascript&quot;&gt; 	window.location.href&#x3D;&#x27;https:&#x2F;&#x2F;www.baidu.com&#x27;&lt;&#x2F;script&gt;   第二种123&lt;script language&#x3D;&quot;javascript&quot;&gt; 	window.hi">
+<meta property="og:description" content="页面跳转是前端最基础的操作，但写法不止一种，不同写法在浏览器历史记录、是否可后退、新开窗口等方面行为完全不同。用错了就会出现“点后退又跳回登录页”“跳转后表单重复提交”这类问题。这篇把常用的跳转方式和各自适用场景整理一遍。 location.href：最常用的跳转给 window.location.href 赋值，浏览器就会跳到新地址，并在历史记录里留下一条，用户可以后退回来： 12window.">
 <meta property="og:locale">
 <meta property="article:published_time" content="2017-05-28T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-18T02:00:48.039Z">
+<meta property="article:modified_time" content="2026-12-18T05:48:44.041Z">
 <meta property="article:author" content="Joe Xin">
 <meta property="article:tag" content="JavaScript">
 <meta name="twitter:card" content="summary">
@@ -363,6 +363,28 @@
           </span>
 
           
+            <span class="post-category" >
+            
+              <span class="post-meta-divider">|</span>
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-folder-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">分类于</span>
+              
+              
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/" itemprop="url" rel="index">
+                    <span itemprop="name">技术实践</span>
+                  </a>
+                </span>
+
+                
+                
+              
+            </span>
+          
 
           
             
@@ -388,15 +410,93 @@
       
 
       
-        <h3 id="Js页面跳转的几种方式"><a href="#Js页面跳转的几种方式" class="headerlink" title="Js页面跳转的几种方式"></a>Js页面跳转的几种方式</h3><h4 id="第一种"><a href="#第一种" class="headerlink" title="第一种"></a>第一种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	window.location.href=&#x27;https://www.baidu.com&#x27;</span><br><span class="line">&lt;/script&gt; </span><br></pre></td></tr></table></figure>
+        <p>页面跳转是前端最基础的操作，但写法不止一种，不同写法在浏览器历史记录、是否可后退、新开窗口等方面行为完全不同。用错了就会出现“点后退又跳回登录页”“跳转后表单重复提交”这类问题。这篇把常用的跳转方式和各自适用场景整理一遍。</p>
+<h2 id="location-href：最常用的跳转"><a href="#location-href：最常用的跳转" class="headerlink" title="location.href：最常用的跳转"></a>location.href：最常用的跳转</h2><p>给 <code>window.location.href</code> 赋值，浏览器就会跳到新地址，并在历史记录里留下一条，用户可以后退回来：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="property">href</span> = <span class="string">&#x27;https://www.example.com&#x27;</span></span><br><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="property">href</span> = <span class="string">&#x27;/order/list&#x27;</span> <span class="comment">// 相对路径也可以</span></span><br></pre></td></tr></table></figure>
 
-<h4 id="第二种"><a href="#第二种" class="headerlink" title="第二种"></a>第二种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	window.history.back(-1);</span><br><span class="line">&lt;/script&gt;  </span><br></pre></td></tr></table></figure>
+<p><code>location.assign()</code> 效果和它完全一样，只是写法是方法调用：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="title function_">assign</span>(<span class="string">&#x27;/order/list&#x27;</span>)</span><br></pre></td></tr></table></figure>
 
-<h4 id="第三种"><a href="#第三种" class="headerlink" title="第三种"></a>第三种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	window.navigate(&quot;top.jsp&quot;);</span><br><span class="line">&lt;/script&gt;  </span><br></pre></td></tr></table></figure>
-<p> <strong>这种只支持IE浏览器</strong></p>
-<h4 id="第四种"><a href="#第四种" class="headerlink" title="第四种"></a>第四种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	self.location=&#x27;top.htm&#x27;;</span><br><span class="line">&lt;/script&gt;     </span><br></pre></td></tr></table></figure>
+<p>日常跳转用哪种都行，<code>href</code> 赋值更常见。</p>
+<h2 id="location-replace：不留历史记录"><a href="#location-replace：不留历史记录" class="headerlink" title="location.replace：不留历史记录"></a>location.replace：不留历史记录</h2><p><code>replace</code> 跳转后会替换当前历史记录，用户点后退回不到跳转前的页面：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="title function_">replace</span>(<span class="string">&#x27;/login&#x27;</span>)</span><br></pre></td></tr></table></figure>
 
-<h4 id="第五种"><a href="#第五种" class="headerlink" title="第五种"></a>第五种</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;script language=&quot;javascript&quot;&gt;</span><br><span class="line"> 	top.location=&#x27;xx.jsp&#x27;;</span><br><span class="line">&lt;/script&gt;  </span><br></pre></td></tr></table></figure>
+<p>适合这些场景：</p>
+<ul>
+<li>登录成功后跳首页，后退不应该回到登录页；</li>
+<li>支付完成跳结果页，后退不应该回到支付页重复付款；</li>
+<li>旧地址迁移到新地址，不希望用户后退到已失效的页面。</li>
+</ul>
+<p>判断标准很简单：<strong>跳转前的页面还有没有回去的价值</strong>。没有，就用 <code>replace</code>。</p>
+<h2 id="history：前进与后退"><a href="#history：前进与后退" class="headerlink" title="history：前进与后退"></a>history：前进与后退</h2><p>不指定地址，只在历史记录里移动：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">window</span>.<span class="property">history</span>.<span class="title function_">back</span>() <span class="comment">// 后退一页，等同于点浏览器后退按钮</span></span><br><span class="line"><span class="variable language_">window</span>.<span class="property">history</span>.<span class="title function_">forward</span>() <span class="comment">// 前进一页</span></span><br><span class="line"><span class="variable language_">window</span>.<span class="property">history</span>.<span class="title function_">go</span>(-<span class="number">2</span>) <span class="comment">// 后退两页</span></span><br><span class="line"><span class="variable language_">window</span>.<span class="property">history</span>.<span class="title function_">go</span>(<span class="number">0</span>) <span class="comment">// 刷新当前页</span></span><br></pre></td></tr></table></figure>
+
+<p>详情页的“返回”按钮常用 <code>history.back()</code>，好处是保留列表页的滚动位置和筛选条件。要注意：如果用户是直接打开详情页（没有上一页），<code>back()</code> 点了没反应，实际项目里通常加个兜底，判断 <code>history.length</code> 太小就跳回首页。</p>
+<h2 id="location-reload：刷新页面"><a href="#location-reload：刷新页面" class="headerlink" title="location.reload：刷新页面"></a>location.reload：刷新页面</h2><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="title function_">reload</span>() <span class="comment">// 刷新，尽量用缓存</span></span><br><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="title function_">reload</span>(<span class="literal">true</span>) <span class="comment">// 强制从服务器重新加载（部分浏览器支持）</span></span><br></pre></td></tr></table></figure>
+
+<p>数据更新后需要整页刷新的场景用它。能局部更新就别整页刷新，体验差很多。</p>
+<h2 id="window-open：新窗口打开"><a href="#window-open：新窗口打开" class="headerlink" title="window.open：新窗口打开"></a>window.open：新窗口打开</h2><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">window</span>.<span class="title function_">open</span>(<span class="string">&#x27;https://www.example.com&#x27;</span>, <span class="string">&#x27;_blank&#x27;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>第二个参数 <code>_blank</code> 是新标签页，<code>_self</code> 是当前页（效果同 href 跳转）。注意浏览器会拦截非用户操作触发的 <code>window.open</code>：在点击事件里调没问题，放在异步请求回调里经常被拦。需要异步后打开新页时，可以先在点击时打开空白页拿到引用，请求回来再改它的地址：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> win = <span class="variable language_">window</span>.<span class="title function_">open</span>(<span class="string">&#x27;&#x27;</span>, <span class="string">&#x27;_blank&#x27;</span>)</span><br><span class="line"><span class="keyword">const</span> url = <span class="keyword">await</span> <span class="title function_">fetchDownloadUrl</span>()</span><br><span class="line">win.<span class="property">location</span>.<span class="property">href</span> = url</span><br></pre></td></tr></table></figure>
+
+<h2 id="iframe-场景：self、parent、top"><a href="#iframe-场景：self、parent、top" class="headerlink" title="iframe 场景：self、parent、top"></a>iframe 场景：self、parent、top</h2><p>页面嵌在 iframe 里时，跳转要分清跳的是谁：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">self.<span class="property">location</span>.<span class="property">href</span> = <span class="string">&#x27;/page&#x27;</span> <span class="comment">// 只跳当前 iframe 内的页面</span></span><br><span class="line">parent.<span class="property">location</span>.<span class="property">href</span> = <span class="string">&#x27;/page&#x27;</span> <span class="comment">// 跳父页面</span></span><br><span class="line">top.<span class="property">location</span>.<span class="property">href</span> = <span class="string">&#x27;/page&#x27;</span> <span class="comment">// 跳最顶层页面，脱离所有 iframe 嵌套</span></span><br></pre></td></tr></table></figure>
+
+<p>后台系统用 iframe 嵌子页面时，登录过期需要跳到顶层登录页，就要用 <code>top.location</code>，否则登录页会被嵌在 iframe 里显示。没有 iframe 嵌套时三者指向同一个窗口，效果一致。</p>
+<p>老文章里还提过 <code>window.navigate()</code>，那是 IE 专有方法，现代浏览器早已不支持，不要再用了。</p>
+<h2 id="只改-hash：不刷新跳转"><a href="#只改-hash：不刷新跳转" class="headerlink" title="只改 hash：不刷新跳转"></a>只改 hash：不刷新跳转</h2><p>只修改 URL 的 hash 部分，页面不刷新，常用于锚点定位和单页应用路由：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="property">hash</span> = <span class="string">&#x27;#section-2&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>现代单页应用（Vue Router、React Router）内部用的是 <code>history.pushState</code>，改 URL 不刷新页面、还能后退：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">history.<span class="title function_">pushState</span>(<span class="literal">null</span>, <span class="string">&#x27;&#x27;</span>, <span class="string">&#x27;/order/list&#x27;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>业务代码里一般不直接写这个，交给路由库处理；知道原理有助于理解为什么 SPA 跳转不刷新、后退键还能用。</p>
+<h2 id="meta-refresh：不用-JS-的跳转"><a href="#meta-refresh：不用-JS-的跳转" class="headerlink" title="meta refresh：不用 JS 的跳转"></a>meta refresh：不用 JS 的跳转</h2><p>HTML 头部加一行，浏览器会自动跳转，适合静态页迁移：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">meta</span> <span class="attr">http-equiv</span>=<span class="string">&quot;refresh&quot;</span> <span class="attr">content</span>=<span class="string">&quot;3; url=https://www.example.com&quot;</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p><code>content</code> 里的数字是延迟秒数。缺点是用户体验差、搜索引擎不喜欢，正式迁移应该用服务器 301 重定向，这个只适合临时过渡。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>留历史记录</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>location.href</code> &#x2F; <code>assign</code></td>
+<td>是</td>
+<td>普通跳转</td>
+</tr>
+<tr>
+<td><code>location.replace</code></td>
+<td>否</td>
+<td>登录后、支付后、地址迁移</td>
+</tr>
+<tr>
+<td><code>history.back()</code></td>
+<td>—</td>
+<td>返回上一页</td>
+</tr>
+<tr>
+<td><code>location.reload()</code></td>
+<td>—</td>
+<td>刷新当前页</td>
+</tr>
+<tr>
+<td><code>window.open(url, &#39;_blank&#39;)</code></td>
+<td>新窗口</td>
+<td>打开外部链接、下载</td>
+</tr>
+<tr>
+<td><code>top.location.href</code></td>
+<td>是</td>
+<td>iframe 内跳出到顶层</td>
+</tr>
+</tbody></table>
+<p>选跳转方式时先想清楚两件事：用户需不需要后退回来、在哪个窗口打开。想清楚这两点，用哪种写法自然就定了。</p>
+
       
     </div>
 
@@ -521,7 +621,7 @@
           
             <div class="site-state-item site-state-posts">
               <a href="/archives">
-                <span class="site-state-item-count">17</span>
+                <span class="site-state-item-count">16</span>
                 <span class="site-state-item-name">日志</span>
               </a>
             </div>
@@ -543,7 +643,7 @@
             
             <div class="site-state-item site-state-tags">
               <a href="/tags/index.html">
-                <span class="site-state-item-count">30</span>
+                <span class="site-state-item-count">29</span>
                 <span class="site-state-item-name">标签</span>
               </a>
             </div>
@@ -614,7 +714,7 @@
             
 
             
-              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#Js%E9%A1%B5%E9%9D%A2%E8%B7%B3%E8%BD%AC%E7%9A%84%E5%87%A0%E7%A7%8D%E6%96%B9%E5%BC%8F"><span class="nav-number">1.</span> <span class="nav-text">Js页面跳转的几种方式</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E7%A7%8D"><span class="nav-number">1.1.</span> <span class="nav-text">第一种</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E7%A7%8D"><span class="nav-number">1.2.</span> <span class="nav-text">第二种</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E7%A7%8D"><span class="nav-number">1.3.</span> <span class="nav-text">第三种</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E5%9B%9B%E7%A7%8D"><span class="nav-number">1.4.</span> <span class="nav-text">第四种</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%BA%94%E7%A7%8D"><span class="nav-number">1.5.</span> <span class="nav-text">第五种</span></a></li></ol></li></ol></div>
+              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#location-href%EF%BC%9A%E6%9C%80%E5%B8%B8%E7%94%A8%E7%9A%84%E8%B7%B3%E8%BD%AC"><span class="nav-number">1.</span> <span class="nav-text">location.href：最常用的跳转</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#location-replace%EF%BC%9A%E4%B8%8D%E7%95%99%E5%8E%86%E5%8F%B2%E8%AE%B0%E5%BD%95"><span class="nav-number">2.</span> <span class="nav-text">location.replace：不留历史记录</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#history%EF%BC%9A%E5%89%8D%E8%BF%9B%E4%B8%8E%E5%90%8E%E9%80%80"><span class="nav-number">3.</span> <span class="nav-text">history：前进与后退</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#location-reload%EF%BC%9A%E5%88%B7%E6%96%B0%E9%A1%B5%E9%9D%A2"><span class="nav-number">4.</span> <span class="nav-text">location.reload：刷新页面</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#window-open%EF%BC%9A%E6%96%B0%E7%AA%97%E5%8F%A3%E6%89%93%E5%BC%80"><span class="nav-number">5.</span> <span class="nav-text">window.open：新窗口打开</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#iframe-%E5%9C%BA%E6%99%AF%EF%BC%9Aself%E3%80%81parent%E3%80%81top"><span class="nav-number">6.</span> <span class="nav-text">iframe 场景：self、parent、top</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%AA%E6%94%B9-hash%EF%BC%9A%E4%B8%8D%E5%88%B7%E6%96%B0%E8%B7%B3%E8%BD%AC"><span class="nav-number">7.</span> <span class="nav-text">只改 hash：不刷新跳转</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#meta-refresh%EF%BC%9A%E4%B8%8D%E7%94%A8-JS-%E7%9A%84%E8%B7%B3%E8%BD%AC"><span class="nav-number">8.</span> <span class="nav-text">meta refresh：不用 JS 的跳转</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">9.</span> <span class="nav-text">小结</span></a></li></ol></div>
             
 
           </div>

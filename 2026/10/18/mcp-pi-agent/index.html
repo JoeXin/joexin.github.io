@@ -99,7 +99,7 @@
 <meta property="og:description" content="最近总看到有人说“拿 MCP 套壳搓了个 Agent”，我一直没搞懂 MCP 到底解决什么问题，索性自己动手走一遍：用 TypeScript 写一个 MCP server，再用 pi 的 agent 框架把它接上 DeepSeek，最后问一句“2+3 等于几，现在几点”，看模型能不能自己决定调哪个工具。 结论先放前面：跑通了。模型自己调了 add 算加法、调了 get_current_time 问">
 <meta property="og:locale">
 <meta property="article:published_time" content="2026-10-17T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-18T05:19:55.457Z">
+<meta property="article:modified_time" content="2026-12-18T06:49:18.131Z">
 <meta property="article:author" content="Joe Xin">
 <meta property="article:tag" content="MCP">
 <meta property="article:tag" content="pi">
@@ -414,6 +414,8 @@
 <li><strong>pi</strong>（<code>@earendil-works/pi-agent-core</code>）是 agent 框架，负责工具循环：把问题和工具清单发给模型，模型说要调哪个工具，框架执行后把结果塞回去，直到模型给出最终回答。</li>
 </ul>
 <p>pi 本身没有 MCP 客户端，所以中间要自己写一层适配：把 MCP 的工具清单转换成 pi 认识的 <code>AgentTool</code> 形状。这层适配就是这次练习的核心。</p>
+<span id="more"></span>
+
 <p>整个链路是这样：</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">DeepSeek（模型）</span><br><span class="line">   ↑↓ 工具循环</span><br><span class="line">pi-agent-core（runAgentLoop）</span><br><span class="line">   ↑↓ AgentTool[]</span><br><span class="line">mcp.ts（适配层，自己写的）</span><br><span class="line">   ↑↓ MCP 协议（stdio 管道）</span><br><span class="line">server.ts（MCP server，子进程）</span><br></pre></td></tr></table></figure>
 

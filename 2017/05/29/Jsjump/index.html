@@ -99,7 +99,7 @@
 <meta property="og:description" content="页面跳转是前端最基础的操作，但写法不止一种，不同写法在浏览器历史记录、是否可后退、新开窗口等方面行为完全不同。用错了就会出现“点后退又跳回登录页”“跳转后表单重复提交”这类问题。这篇把常用的跳转方式和各自适用场景整理一遍。 location.href：最常用的跳转给 window.location.href 赋值，浏览器就会跳到新地址，并在历史记录里留下一条，用户可以后退回来： 12window.">
 <meta property="og:locale">
 <meta property="article:published_time" content="2017-05-28T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-18T05:48:44.041Z">
+<meta property="article:modified_time" content="2026-12-18T06:50:01.789Z">
 <meta property="article:author" content="Joe Xin">
 <meta property="article:tag" content="JavaScript">
 <meta name="twitter:card" content="summary">
@@ -404,7 +404,7 @@
         <p>页面跳转是前端最基础的操作，但写法不止一种，不同写法在浏览器历史记录、是否可后退、新开窗口等方面行为完全不同。用错了就会出现“点后退又跳回登录页”“跳转后表单重复提交”这类问题。这篇把常用的跳转方式和各自适用场景整理一遍。</p>
 <h2 id="location-href：最常用的跳转"><a href="#location-href：最常用的跳转" class="headerlink" title="location.href：最常用的跳转"></a>location.href：最常用的跳转</h2><p>给 <code>window.location.href</code> 赋值，浏览器就会跳到新地址，并在历史记录里留下一条，用户可以后退回来：</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="property">href</span> = <span class="string">&#x27;https://www.example.com&#x27;</span></span><br><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="property">href</span> = <span class="string">&#x27;/order/list&#x27;</span> <span class="comment">// 相对路径也可以</span></span><br></pre></td></tr></table></figure>
-
+<span id="more"></span>
 <p><code>location.assign()</code> 效果和它完全一样，只是写法是方法调用：</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">window</span>.<span class="property">location</span>.<span class="title function_">assign</span>(<span class="string">&#x27;/order/list&#x27;</span>)</span><br></pre></td></tr></table></figure>
 

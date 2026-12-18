@@ -91,15 +91,15 @@
 
 
 
-<meta name="description" content="项目里如果每个页面都裸调 axios，迟早会写出这些问题：每个请求手动拼 token、错误提示各写各的、登录过期了跳登录页的代码复制十几份、用户连点按钮发出三个相同请求。请求封装就是把这些公共逻辑收进一层，业务代码只管调接口、拿数据。 这篇以 axios 为例，把一个生产环境能用的封装完整写出来：实例配置、拦截器、统一错误处理、401 自动刷新 token、防重复请求。 创建实例与基础配置不要直接">
+<meta name="description" content="项目里如果每个页面都裸调 axios，迟早会写出这些问题：每个请求手动拼 token、错误提示各写各的、登录过期了跳登录页的代码复制十几份、用户连点按钮发出三个相同请求。请求封装就是把这些公共逻辑收进一层，业务代码只管调接口、拿数据。 这篇以 axios 为例，把一个生产环境能用的封装完整写出来：实例配置、拦截器、统一错误处理、401 自动刷新 token、防重复请求。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="前端请求封装实战：拦截器、登录过期刷新与防重复请求">
 <meta property="og:url" content="https://joexin.cn/2026/05/18/request-wrapper/index.html">
 <meta property="og:site_name" content="Xin&#39;Blog">
-<meta property="og:description" content="项目里如果每个页面都裸调 axios，迟早会写出这些问题：每个请求手动拼 token、错误提示各写各的、登录过期了跳登录页的代码复制十几份、用户连点按钮发出三个相同请求。请求封装就是把这些公共逻辑收进一层，业务代码只管调接口、拿数据。 这篇以 axios 为例，把一个生产环境能用的封装完整写出来：实例配置、拦截器、统一错误处理、401 自动刷新 token、防重复请求。 创建实例与基础配置不要直接">
+<meta property="og:description" content="项目里如果每个页面都裸调 axios，迟早会写出这些问题：每个请求手动拼 token、错误提示各写各的、登录过期了跳登录页的代码复制十几份、用户连点按钮发出三个相同请求。请求封装就是把这些公共逻辑收进一层，业务代码只管调接口、拿数据。 这篇以 axios 为例，把一个生产环境能用的封装完整写出来：实例配置、拦截器、统一错误处理、401 自动刷新 token、防重复请求。">
 <meta property="og:locale">
 <meta property="article:published_time" content="2026-05-17T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-18T05:29:40.155Z">
+<meta property="article:modified_time" content="2026-12-18T06:49:53.448Z">
 <meta property="article:author" content="Joe Xin">
 <meta property="article:tag" content="JavaScript">
 <meta property="article:tag" content="前端">
@@ -405,6 +405,7 @@
       
         <p>项目里如果每个页面都裸调 axios，迟早会写出这些问题：每个请求手动拼 token、错误提示各写各的、登录过期了跳登录页的代码复制十几份、用户连点按钮发出三个相同请求。请求封装就是把这些公共逻辑收进一层，业务代码只管调接口、拿数据。</p>
 <p>这篇以 axios 为例，把一个生产环境能用的封装完整写出来：实例配置、拦截器、统一错误处理、401 自动刷新 token、防重复请求。</p>
+<span id="more"></span>
 <h2 id="创建实例与基础配置"><a href="#创建实例与基础配置" class="headerlink" title="创建实例与基础配置"></a>创建实例与基础配置</h2><p>不要直接用 axios 全局对象，先 <code>create</code> 一个实例，配置集中管理：</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// utils/request.js</span></span><br><span class="line"><span class="keyword">import</span> axios <span class="keyword">from</span> <span class="string">&#x27;axios&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> request = axios.<span class="title function_">create</span>(&#123;</span><br><span class="line">  <span class="attr">baseURL</span>: <span class="keyword">import</span>.<span class="property">meta</span>.<span class="property">env</span>.<span class="property">VITE_API_BASE</span> || <span class="string">&#x27;/api&#x27;</span>,</span><br><span class="line">  <span class="attr">timeout</span>: <span class="number">15000</span>,</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
 

@@ -99,7 +99,7 @@
 <meta property="og:description" content="做小程序做到一定规模，迟早会撞上这堵墙：上传代码时开发者工具报错，主包超过 2MB。微信对小程序包体积的限制是主包不超过 2MB、单个分包不超过 2MB、所有分包总大小不超过 20MB。功能越加越多，主包只会越来越胖，分包是绕不过去的一课。这篇把分包的配置方法、预下载策略和配套的体积优化手段整理一遍，都是实际项目里用得上的。 为什么主包会超先搞清楚主包里装的是什么：启动时必须加载的页面和资源。ta">
 <meta property="og:locale">
 <meta property="article:published_time" content="2026-10-31T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-18T05:20:43.391Z">
+<meta property="article:modified_time" content="2026-12-18T06:48:59.881Z">
 <meta property="article:author" content="Joe Xin">
 <meta property="article:tag" content="微信小程序">
 <meta property="article:tag" content="分包加载">
@@ -412,6 +412,8 @@
 <li><strong>页面越堆越多</strong>：所有页面都放在主包里，启动时全部下载，用户只看首页也要等整个包下完。</li>
 </ol>
 <p>分包的思路就是按业务把页面拆开：启动必需的留主包，其余按模块拆成分包，用户访问到时再下载。首屏只下主包，启动速度也跟着受益。</p>
+<span id="more"></span>
+
 <h2 id="分包配置"><a href="#分包配置" class="headerlink" title="分包配置"></a>分包配置</h2><p>在 <code>pages.json</code>（原生小程序是 <code>app.json</code>）里用 <code>subPackages</code> 声明分包。假设项目结构是这样：</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">pages/</span><br><span class="line">  index/        首页（主包）</span><br><span class="line">  mine/         我的（主包，tabBar 页）</span><br><span class="line">  order/        订单模块</span><br><span class="line">    list.vue</span><br><span class="line">    detail.vue</span><br><span class="line">  activity/     活动模块</span><br><span class="line">    index.vue</span><br></pre></td></tr></table></figure>
 

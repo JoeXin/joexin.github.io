@@ -99,7 +99,7 @@
 <meta property="og:description" content="Vue 2 的选项式 API 写小组件没问题，组件一大就难受了：一个功能的逻辑被拆散在 data、methods、computed、watch 四个地方，改一个需求要在文件里上下跳着找。跨组件复用逻辑靠 mixin，又有命名冲突、来源不明的问题——模板里用了一个变量，根本看不出是哪个 mixin 提供的。 Vue 3 的组合式 API（Composition API）就是来解决这两个问题的：同一功">
 <meta property="og:locale">
 <meta property="article:published_time" content="2026-02-04T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-18T05:28:40.091Z">
+<meta property="article:modified_time" content="2026-12-18T06:50:23.580Z">
 <meta property="article:author" content="Joe Xin">
 <meta property="article:tag" content="JavaScript">
 <meta property="article:tag" content="前端">
@@ -405,6 +405,7 @@
       
         <p>Vue 2 的选项式 API 写小组件没问题，组件一大就难受了：一个功能的逻辑被拆散在 data、methods、computed、watch 四个地方，改一个需求要在文件里上下跳着找。跨组件复用逻辑靠 mixin，又有命名冲突、来源不明的问题——模板里用了一个变量，根本看不出是哪个 mixin 提供的。</p>
 <p>Vue 3 的组合式 API（Composition API）就是来解决这两个问题的：同一功能的代码写在一起，复用逻辑抽成普通函数（composable）。这篇把核心用法和抽 composable 的实战方法整理一遍。</p>
+<span id="more"></span>
 <h2 id="ref-与-reactive-怎么选"><a href="#ref-与-reactive-怎么选" class="headerlink" title="ref 与 reactive 怎么选"></a>ref 与 reactive 怎么选</h2><p>组合式 API 里声明响应式数据有两种方式：</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; ref, reactive &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// ref：包一层对象，访问要加 .value</span></span><br><span class="line"><span class="keyword">const</span> count = <span class="title function_">ref</span>(<span class="number">0</span>)</span><br><span class="line">count.<span class="property">value</span>++</span><br><span class="line"></span><br><span class="line"><span class="comment">// reactive：直接代理对象，访问不用 .value</span></span><br><span class="line"><span class="keyword">const</span> user = <span class="title function_">reactive</span>(&#123; <span class="attr">name</span>: <span class="string">&#x27;joexin&#x27;</span>, <span class="attr">age</span>: <span class="number">28</span> &#125;)</span><br><span class="line">user.<span class="property">age</span>++</span><br></pre></td></tr></table></figure>
 

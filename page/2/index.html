@@ -306,6 +306,187 @@
   
 
   <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2026/01/15/typescript-generics/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                
+                <a class="post-title-link" href="/2026/01/15/typescript-generics/" itemprop="url">
+                  TypeScript 泛型实战：从函数到工具类型
+                </a>
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">发表于</span>
+              
+              <time title="创建于" itemprop="dateCreated datePublished" datetime="2026-01-16T00:00:00+08:00">
+                2026-01-16
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+            <span class="post-category" >
+            
+              <span class="post-meta-divider">|</span>
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-folder-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">分类于</span>
+              
+              
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/" itemprop="url" rel="index">
+                    <span itemprop="name">技术实践</span>
+                  </a>
+                </span>
+
+                
+                
+              
+            </span>
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        
+          
+            <p>写 TypeScript 时经常遇到这种尴尬：一个函数逻辑对所有类型都通用，但类型标注只能写死一种；写成 <code>any</code> 又把类型检查全丢了。泛型就是解决这个问题的——把类型当参数传进来，函数内部保持类型安全，调用时自动推导。这篇把泛型在实际项目里最常用的几种用法整理一遍。</p>
+<h2 id="泛型函数"><a href="#泛型函数" class="headerlink" title="泛型函数"></a>泛型函数</h2><p>最基础的形态，类型参数写在函数名后面：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">first</span>&lt;T&gt;(<span class="params"><span class="attr">arr</span>: T[]</span>): T | <span class="literal">undefined</span> &#123;</span><br><span class="line">  <span class="keyword">return</span> arr[<span class="number">0</span>]</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> n = <span class="title function_">first</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]) <span class="comment">// n 的类型是 number | undefined</span></span><br><span class="line"><span class="keyword">const</span> s = <span class="title function_">first</span>([<span class="string">&#x27;a&#x27;</span>, <span class="string">&#x27;b&#x27;</span>]) <span class="comment">// s 的类型是 string | undefined</span></span><br></pre></td></tr></table></figure>
+
+<p>调用时不用手写类型参数，TypeScript 会根据传入的参数自动推导。对比 <code>any</code> 版本，泛型版本在调用处能拿到准确的返回类型，写错了编译期就报错。</p>
+<p>接口请求封装是泛型最常见的落点，响应数据的类型由调用方决定：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">ApiResponse</span>&lt;T&gt; &#123;</span><br><span class="line">  <span class="attr">code</span>: <span class="built_in">number</span></span><br><span class="line">  <span class="attr">data</span>: T</span><br><span class="line">  <span class="attr">message</span>: <span class="built_in">string</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">function</span> <span class="title function_">request</span>&lt;T&gt;(<span class="params"><span class="attr">url</span>: <span class="built_in">string</span></span>): <span class="title class_">Promise</span>&lt;T&gt; &#123;</span><br><span class="line">  <span class="keyword">const</span> res = <span class="keyword">await</span> <span class="title function_">fetch</span>(url)</span><br><span class="line">  <span class="keyword">const</span> <span class="attr">body</span>: <span class="title class_">ApiResponse</span>&lt;T&gt; = <span class="keyword">await</span> res.<span class="title function_">json</span>()</span><br><span class="line">  <span class="keyword">return</span> body.<span class="property">data</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">User</span> &#123;</span><br><span class="line">  <span class="attr">id</span>: <span class="built_in">number</span></span><br><span class="line">  <span class="attr">name</span>: <span class="built_in">string</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> user = <span class="keyword">await</span> request&lt;<span class="title class_">User</span>&gt;(<span class="string">&#x27;/api/user/1&#x27;</span>)</span><br><span class="line">user.<span class="property">name</span> <span class="comment">// 有类型提示，拼错属性名会报错</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="泛型约束"><a href="#泛型约束" class="headerlink" title="泛型约束"></a>泛型约束</h2><p>有时候类型参数不能是任意类型，必须具备某些特征，用 <code>extends</code> 约束：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">getLength</span>&lt;T <span class="keyword">extends</span> &#123; length: <span class="built_in">number</span> &#125;&gt;(<span class="params"><span class="attr">value</span>: T</span>): <span class="built_in">number</span> &#123;</span><br><span class="line">  <span class="keyword">return</span> value.<span class="property">length</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="title function_">getLength</span>(<span class="string">&#x27;hello&#x27;</span>) <span class="comment">// 可以，字符串有 length</span></span><br><span class="line"><span class="title function_">getLength</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]) <span class="comment">// 可以，数组有 length</span></span><br><span class="line"><span class="title function_">getLength</span>(<span class="number">123</span>) <span class="comment">// 报错，number 没有 length</span></span><br></pre></td></tr></table></figure>
+
+<p>另一个高频场景：根据对象的键取值，键必须是对象上真实存在的属性：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">getProperty</span>&lt;T, K <span class="keyword">extends</span> keyof T&gt;(<span class="params"><span class="attr">obj</span>: T, <span class="attr">key</span>: K</span>): T[K] &#123;</span><br><span class="line">  <span class="keyword">return</span> obj[key]</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> user = &#123; <span class="attr">id</span>: <span class="number">1</span>, <span class="attr">name</span>: <span class="string">&#x27;joexin&#x27;</span>, <span class="attr">age</span>: <span class="number">28</span> &#125;</span><br><span class="line"><span class="keyword">const</span> name = <span class="title function_">getProperty</span>(user, <span class="string">&#x27;name&#x27;</span>) <span class="comment">// 类型是 string</span></span><br><span class="line"><span class="title function_">getProperty</span>(user, <span class="string">&#x27;email&#x27;</span>) <span class="comment">// 报错，user 上没有 email</span></span><br></pre></td></tr></table></figure>
+
+<p><code>keyof T</code> 取出对象所有键的联合类型，<code>T[K]</code> 是索引访问类型，两者配合能把“取属性”这件事的类型卡得严严实实。</p>
+<h2 id="泛型接口与类型别名"><a href="#泛型接口与类型别名" class="headerlink" title="泛型接口与类型别名"></a>泛型接口与类型别名</h2><p>分页列表、树形结构这类容器类型，用泛型定义一次到处复用：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">PageResult</span>&lt;T&gt; &#123;</span><br><span class="line">  <span class="attr">list</span>: T[]</span><br><span class="line">  <span class="attr">total</span>: <span class="built_in">number</span></span><br><span class="line">  <span class="attr">page</span>: <span class="built_in">number</span></span><br><span class="line">  <span class="attr">pageSize</span>: <span class="built_in">number</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">type</span> <span class="title class_">TreeNode</span>&lt;T&gt; = T &amp; &#123;</span><br><span class="line">  <span class="attr">children</span>?: <span class="title class_">TreeNode</span>&lt;T&gt;[]</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">Category</span> &#123;</span><br><span class="line">  <span class="attr">id</span>: <span class="built_in">number</span></span><br><span class="line">  <span class="attr">name</span>: <span class="built_in">string</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> <span class="attr">categories</span>: <span class="title class_">TreeNode</span>&lt;<span class="title class_">Category</span>&gt;[] = [</span><br><span class="line">  &#123;</span><br><span class="line">    <span class="attr">id</span>: <span class="number">1</span>,</span><br><span class="line">    <span class="attr">name</span>: <span class="string">&#x27;前端&#x27;</span>,</span><br><span class="line">    <span class="attr">children</span>: [&#123; <span class="attr">id</span>: <span class="number">2</span>, <span class="attr">name</span>: <span class="string">&#x27;Vue&#x27;</span> &#125;],</span><br><span class="line">  &#125;,</span><br><span class="line">]</span><br></pre></td></tr></table></figure>
+
+<p>泛型参数可以给默认值，调用方不传时用默认类型：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">Result</span>&lt;T = <span class="built_in">unknown</span>&gt; &#123;</span><br><span class="line">  <span class="attr">success</span>: <span class="built_in">boolean</span></span><br><span class="line">  <span class="attr">data</span>: T</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="内置工具类型"><a href="#内置工具类型" class="headerlink" title="内置工具类型"></a>内置工具类型</h2><p>TypeScript 内置了一批基于泛型的工具类型，日常开发用得非常多：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">User</span> &#123;</span><br><span class="line">  <span class="attr">id</span>: <span class="built_in">number</span></span><br><span class="line">  <span class="attr">name</span>: <span class="built_in">string</span></span><br><span class="line">  <span class="attr">email</span>: <span class="built_in">string</span></span><br><span class="line">  <span class="attr">age</span>: <span class="built_in">number</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Partial：全部变可选，更新表单时常用</span></span><br><span class="line"><span class="keyword">type</span> <span class="title class_">UserPatch</span> = <span class="title class_">Partial</span>&lt;<span class="title class_">User</span>&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Pick：只挑几个字段</span></span><br><span class="line"><span class="keyword">type</span> <span class="title class_">UserBrief</span> = <span class="title class_">Pick</span>&lt;<span class="title class_">User</span>, <span class="string">&#x27;id&#x27;</span> | <span class="string">&#x27;name&#x27;</span>&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Omit：排除几个字段</span></span><br><span class="line"><span class="keyword">type</span> <span class="title class_">UserCreate</span> = <span class="title class_">Omit</span>&lt;<span class="title class_">User</span>, <span class="string">&#x27;id&#x27;</span>&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Record：键值映射</span></span><br><span class="line"><span class="keyword">type</span> <span class="title class_">RoleMap</span> = <span class="title class_">Record</span>&lt;<span class="string">&#x27;admin&#x27;</span> | <span class="string">&#x27;editor&#x27;</span> | <span class="string">&#x27;viewer&#x27;</span>, <span class="built_in">string</span>[]&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment">// Readonly：全部只读</span></span><br><span class="line"><span class="keyword">type</span> <span class="title class_">FrozenUser</span> = <span class="title class_">Readonly</span>&lt;<span class="title class_">User</span>&gt;</span><br></pre></td></tr></table></figure>
+
+<p><code>Partial</code> 配合更新接口特别顺手：提交时只传改了的字段，类型上又不会丢字段名检查。<code>Record</code> 适合定义字典、枚举映射，比写 <code>&#123; [key: string]: ... &#125;</code> 更精确，键写错了会报错。</p>
+<h2 id="条件类型与-infer"><a href="#条件类型与-infer" class="headerlink" title="条件类型与 infer"></a>条件类型与 infer</h2><p>进阶一点，类型可以根据条件分支，用三元表达式写：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">type</span> <span class="title class_">IsString</span>&lt;T&gt; = T <span class="keyword">extends</span> <span class="built_in">string</span> ? <span class="literal">true</span> : <span class="literal">false</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">type</span> A = <span class="title class_">IsString</span>&lt;<span class="built_in">string</span>&gt; <span class="comment">// true</span></span><br><span class="line"><span class="keyword">type</span> B = <span class="title class_">IsString</span>&lt;<span class="built_in">number</span>&gt; <span class="comment">// false</span></span><br></pre></td></tr></table></figure>
+
+<p><code>infer</code> 可以在条件类型里“提取”类型的一部分，最常见的例子是提取 Promise 的返回值类型和函数返回类型（内置的 <code>Awaited</code>、<code>ReturnType</code> 就是这么实现的）：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">type</span> <span class="title class_">UnwrapPromise</span>&lt;T&gt; = T <span class="keyword">extends</span> <span class="title class_">Promise</span>&lt;infer U&gt; ? U : T</span><br><span class="line"></span><br><span class="line"><span class="keyword">type</span> R = <span class="title class_">UnwrapPromise</span>&lt;<span class="title class_">Promise</span>&lt;<span class="title class_">User</span>&gt;&gt; <span class="comment">// User</span></span><br></pre></td></tr></table></figure>
+
+<p>日常业务代码里直接写条件类型的机会不多，但看懂它有助于理解各种库的类型定义，报错时也能定位问题。</p>
+<h2 id="几个使用原则"><a href="#几个使用原则" class="headerlink" title="几个使用原则"></a>几个使用原则</h2><ol>
+<li><strong>能推导就别手写</strong>。泛型参数大多能从入参推导，手动标注只在推导不出来时（比如 request 的响应类型）才需要。</li>
+<li><strong>约束越具体越好</strong>。<code>T extends &#123; length: number &#125;</code> 比裸 <code>T</code> 安全，报错信息也更友好。</li>
+<li><strong>不要为泛型而泛型</strong>。只用一次、类型固定的函数直接写具体类型，泛型是给“逻辑相同、类型不同”的复用场景准备的。</li>
+<li><strong>命名有含义时用全称</strong>。单个类型参数用 <code>T</code> 没问题，多个参数时用 <code>TData</code>、<code>TKey</code> 这类名字，可读性好很多。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>泛型的核心思想是把类型参数化：函数、接口、类型别名都可以带类型参数，调用时推导或传入。掌握泛型函数、约束、<code>keyof</code> 取属性、内置工具类型这几样，日常 TypeScript 的类型覆盖率能上一个台阶，<code>any</code> 的出场机会也会少很多。</p>
+
+          
+        
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <div>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+
+      
+
+      
+
+      
+      
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+
+
+    
+      
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
     <link itemprop="mainEntityOfPage" href="https://joexin.cn/2025/12/23/clickgithub/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
@@ -1332,7 +1513,7 @@
           
             <div class="site-state-item site-state-posts">
               <a href="/archives">
-                <span class="site-state-item-count">17</span>
+                <span class="site-state-item-count">18</span>
                 <span class="site-state-item-name">日志</span>
               </a>
             </div>
@@ -1354,7 +1535,7 @@
             
             <div class="site-state-item site-state-tags">
               <a href="/tags/index.html">
-                <span class="site-state-item-count">29</span>
+                <span class="site-state-item-count">30</span>
                 <span class="site-state-item-name">标签</span>
               </a>
             </div>

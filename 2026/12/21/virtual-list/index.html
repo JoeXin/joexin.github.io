@@ -1,0 +1,842 @@
+<!doctype html>
+
+
+
+
+<html class="theme-next pisces" lang="zh-Hans">
+<head>
+  <meta charset="UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+
+
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+  
+    
+  
+  <link href="//cdn.jsdelivr.net/fancybox/2.1.5/jquery.fancybox.min.css" rel="stylesheet" type="text/css" />
+
+
+
+
+  
+  
+  
+  
+
+  
+    
+    
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+    
+    
+    <link href="//fonts.googleapis.com/css?family=Lato:300,300italic,400,400italic,700,700italic&subset=latin,latin-ext" rel="stylesheet" type="text/css">
+  
+
+
+
+
+
+
+  
+
+<link href="//cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+
+<link href="/css/main.css?v=5.1.0" rel="stylesheet" type="text/css" />
+
+
+  <meta name="keywords" content="JavaScript,性能优化,虚拟列表," />
+
+
+
+
+
+  <link rel="alternate" href="/atom.xml" title="Xin'Blog" type="application/atom+xml" />
+
+
+
+
+  <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=5.1.0" />
+
+
+
+
+
+
+<meta name="description" content="列表数据一多，页面就开始卡：滚动掉帧、打开页面要等好几秒、内存占用蹭蹭往上涨。原因很简单——浏览器要为每一条数据创建一个 DOM 节点，一万条数据就是一万个节点，布局、绘制、合成全都要跟着算，机器再好也扛不住。 虚拟列表（Virtual List）解决的就是这个问题：屏幕上能看到的永远只有十几条，那就只渲染这十几条，滚动时把节点复用到新的数据上。数据有一万条还是十万条，DOM 节点数都固定在二十个">
+<meta property="og:type" content="article">
+<meta property="og:title" content="前端虚拟列表实战：上万条数据滚动不卡顿的渲染方案">
+<meta property="og:url" content="https://joexin.cn/2026/12/21/virtual-list/index.html">
+<meta property="og:site_name" content="Xin&#39;Blog">
+<meta property="og:description" content="列表数据一多，页面就开始卡：滚动掉帧、打开页面要等好几秒、内存占用蹭蹭往上涨。原因很简单——浏览器要为每一条数据创建一个 DOM 节点，一万条数据就是一万个节点，布局、绘制、合成全都要跟着算，机器再好也扛不住。 虚拟列表（Virtual List）解决的就是这个问题：屏幕上能看到的永远只有十几条，那就只渲染这十几条，滚动时把节点复用到新的数据上。数据有一万条还是十万条，DOM 节点数都固定在二十个">
+<meta property="og:locale">
+<meta property="article:published_time" content="2026-12-21T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T01:54:47.450Z">
+<meta property="article:author" content="Joe Xin">
+<meta property="article:tag" content="JavaScript">
+<meta property="article:tag" content="性能优化">
+<meta property="article:tag" content="虚拟列表">
+<meta name="twitter:card" content="summary">
+
+
+
+<script type="text/javascript" id="hexo.configurations">
+  var NexT = window.NexT || {};
+  var CONFIG = {
+    root: '',
+    scheme: 'Pisces',
+    sidebar: {"position":"left","display":"post","offset":12,"offset_float":0,"b2t":false,"scrollpercent":false},
+    fancybox: true,
+    motion: false,
+    duoshuo: {
+      userId: '0',
+      author: '博主'
+    },
+    algolia: {
+      applicationID: '',
+      apiKey: '',
+      indexName: '',
+      hits: {"per_page":10},
+      labels: {"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}
+    }
+  };
+</script>
+
+
+
+  <link rel="canonical" href="https://joexin.cn/2026/12/21/virtual-list/"/>
+
+
+
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2665763250656817"
+     crossorigin="anonymous"></script>
+  <title> 前端虚拟列表实战：上万条数据滚动不卡顿的渲染方案 | Xin'Blog </title>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body itemscope itemtype="http://schema.org/WebPage" lang="zh-Hans">
+
+  
+
+
+
+
+
+  <script type="text/javascript">
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?a5f608aa09a7cbcfdf1a4600ca9ffd2b";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+
+
+
+
+
+
+
+
+
+
+  
+  
+    
+  
+
+  <div class="container sidebar-position-left page-post-detail ">
+    <div class="headband"></div>
+
+    <header id="header" class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-wrapper">
+  <div class="site-meta ">
+    
+
+    <div class="custom-logo-site-title">
+      <a href="/"  class="brand" rel="start">
+        <span class="logo-line-before"><i></i></span>
+        <span class="site-title">Xin'Blog</span>
+        <span class="logo-line-after"><i></i></span>
+      </a>
+    </div>
+      
+        <h1 class="site-subtitle" itemprop="description"></h1>
+      
+  </div>
+
+  <div class="site-nav-toggle">
+    <button>
+      <span class="btn-bar"></span>
+      <span class="btn-bar"></span>
+      <span class="btn-bar"></span>
+    </button>
+  </div>
+</div>
+
+<nav class="site-nav">
+  
+
+  
+    <ul id="menu" class="menu">
+      
+        
+        <li class="menu-item menu-item-home">
+          <a href="/" rel="section">
+            
+              <i class="menu-item-icon fa fa-fw fa-home"></i> <br />
+            
+            首页
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-categories">
+          <a href="/categories" rel="section">
+            
+              <i class="menu-item-icon fa fa-fw fa-th"></i> <br />
+            
+            分类
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-archives">
+          <a href="/archives" rel="section">
+            
+              <i class="menu-item-icon fa fa-fw fa-archive"></i> <br />
+            
+            归档
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-tags">
+          <a href="/tags" rel="section">
+            
+              <i class="menu-item-icon fa fa-fw fa-tags"></i> <br />
+            
+            标签
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-privacy">
+          <a href="/privacy" rel="section">
+            
+              <i class="menu-item-icon fa fa-fw fa-lock"></i> <br />
+            
+            隐私政策
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-about">
+          <a href="/about" rel="section">
+            
+              <i class="menu-item-icon fa fa-fw fa-user"></i> <br />
+            
+            关于
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-contact">
+          <a href="/contact" rel="section">
+            
+              <i class="menu-item-icon fa fa-fw fa-envelope"></i> <br />
+            
+            联系方式
+          </a>
+        </li>
+      
+
+      
+    </ul>
+  
+
+  
+</nav>
+
+
+
+ </div>
+    </header>
+
+    <main id="main" class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          <div id="content" class="content">
+            
+
+  <div id="posts" class="posts-expand">
+    
+
+  
+
+  
+  
+  
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <link itemprop="mainEntityOfPage" href="https://joexin.cn/2026/12/21/virtual-list/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/images/avatar.png">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Xin'Blog">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h2 class="post-title" itemprop="name headline">
+            
+            
+              
+                前端虚拟列表实战：上万条数据滚动不卡顿的渲染方案
+              
+            
+          </h2>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">发表于</span>
+              
+              <time title="创建于" itemprop="dateCreated datePublished" datetime="2026-12-21T16:00:00+00:00">
+                2026-12-22
+              </time>
+            
+
+            
+
+            
+          </span>
+
+          
+            <span class="post-category" >
+            
+              <span class="post-meta-divider">|</span>
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-folder-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">分类于</span>
+              
+              
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E6%9C%AF%E5%AE%9E%E8%B7%B5/" itemprop="url" rel="index">
+                    <span itemprop="name">技术实践</span>
+                  </a>
+                </span>
+
+                
+                
+              
+            </span>
+          
+
+          
+            
+          
+
+          
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        <p>列表数据一多，页面就开始卡：滚动掉帧、打开页面要等好几秒、内存占用蹭蹭往上涨。原因很简单——浏览器要为每一条数据创建一个 DOM 节点，一万条数据就是一万个节点，布局、绘制、合成全都要跟着算，机器再好也扛不住。</p>
+<p>虚拟列表（Virtual List）解决的就是这个问题：屏幕上能看到的永远只有十几条，那就只渲染这十几条，滚动时把节点复用到新的数据上。数据有一万条还是十万条，DOM 节点数都固定在二十个左右。这篇用原生 JavaScript 把一个定高虚拟列表完整写出来，原理搞懂了，换到 Vue、React 里思路完全一样。</p>
+<h2 id="核心原理：三个高度"><a href="#核心原理：三个高度" class="headerlink" title="核心原理：三个高度"></a>核心原理：三个高度</h2><p>虚拟列表只需要算清三个高度：</p>
+<ol>
+<li><strong>总高度</strong>：<code>数据条数 × 单行高度</code>。这是撑起滚动条用的，让滚动条的长度和位置跟真实列表一致。</li>
+<li><strong>可视区高度</strong>：容器本身的高度，决定一次能看到几行。</li>
+<li><strong>偏移量</strong>：当前滚动位置 <code>scrollTop</code> 对应第几行，可见区的内容要整体向下偏移这么多，才能对齐滚动条。</li>
+</ol>
+<p>结构上是三层：最外层是可滚动的容器，中间一层用总高度把滚动条撑开，最里面一层放真正渲染的行，用 <code>transform: translateY</code> 推到当前该在的位置。</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">div</span> <span class="attr">id</span>=<span class="string">&quot;container&quot;</span> <span class="attr">style</span>=<span class="string">&quot;height: 600px; overflow-y: auto; position: relative;&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">div</span> <span class="attr">id</span>=<span class="string">&quot;spacer&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">div</span>&gt;</span>        <span class="comment">&lt;!-- 撑起总高度 --&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">div</span> <span class="attr">id</span>=<span class="string">&quot;content&quot;</span> <span class="attr">style</span>=<span class="string">&quot;position: absolute; top: 0; left: 0; right: 0;&quot;</span>&gt;</span><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">div</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="完整实现"><a href="#完整实现" class="headerlink" title="完整实现"></a>完整实现</h2><p>假设每行固定 48px，一共 10000 条数据：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> container = <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;container&#x27;</span>)</span><br><span class="line"><span class="keyword">const</span> spacer = <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;spacer&#x27;</span>)</span><br><span class="line"><span class="keyword">const</span> content = <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;content&#x27;</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> <span class="variable constant_">ROW_HEIGHT</span> = <span class="number">48</span></span><br><span class="line"><span class="keyword">const</span> <span class="variable constant_">OVERSCAN</span> = <span class="number">5</span> <span class="comment">// 可视区上下各多渲染几行，滚动时不露白</span></span><br><span class="line"><span class="keyword">const</span> data = <span class="title class_">Array</span>.<span class="title function_">from</span>(&#123; <span class="attr">length</span>: <span class="number">10000</span> &#125;, <span class="function">(<span class="params">_, i</span>) =&gt;</span> <span class="string">`第 <span class="subst">$&#123;i + <span class="number">1</span>&#125;</span> 条数据`</span>)</span><br><span class="line"></span><br><span class="line">spacer.<span class="property">style</span>.<span class="property">height</span> = data.<span class="property">length</span> * <span class="variable constant_">ROW_HEIGHT</span> + <span class="string">&#x27;px&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">let</span> ticking = <span class="literal">false</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">render</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> scrollTop = container.<span class="property">scrollTop</span></span><br><span class="line">  <span class="keyword">const</span> visibleCount = <span class="title class_">Math</span>.<span class="title function_">ceil</span>(container.<span class="property">clientHeight</span> / <span class="variable constant_">ROW_HEIGHT</span>)</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 起始行：scrollTop 落在哪一行，再往上多留 OVERSCAN 行</span></span><br><span class="line">  <span class="keyword">const</span> start = <span class="title class_">Math</span>.<span class="title function_">max</span>(<span class="number">0</span>, <span class="title class_">Math</span>.<span class="title function_">floor</span>(scrollTop / <span class="variable constant_">ROW_HEIGHT</span>) - <span class="variable constant_">OVERSCAN</span>)</span><br><span class="line">  <span class="keyword">const</span> end = <span class="title class_">Math</span>.<span class="title function_">min</span>(data.<span class="property">length</span>, start + visibleCount + <span class="variable constant_">OVERSCAN</span> * <span class="number">2</span>)</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 只拼可见区这二十来行的 HTML</span></span><br><span class="line">  <span class="keyword">let</span> html = <span class="string">&#x27;&#x27;</span></span><br><span class="line">  <span class="keyword">for</span> (<span class="keyword">let</span> i = start; i &lt; end; i++) &#123;</span><br><span class="line">    html += <span class="string">`&lt;div style=&quot;height:<span class="subst">$&#123;ROW_HEIGHT&#125;</span>px;line-height:<span class="subst">$&#123;ROW_HEIGHT&#125;</span>px;padding:0 16px;border-bottom:1px solid #eee;&quot;&gt;<span class="subst">$&#123;data[i]&#125;</span>&lt;/div&gt;`</span></span><br><span class="line">  &#125;</span><br><span class="line">  content.<span class="property">innerHTML</span> = html</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 把可见区推到它在总高度里应该在的位置</span></span><br><span class="line">  content.<span class="property">style</span>.<span class="property">transform</span> = <span class="string">`translateY(<span class="subst">$&#123;start * ROW_HEIGHT&#125;</span>px)`</span></span><br><span class="line">  ticking = <span class="literal">false</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">container.<span class="title function_">addEventListener</span>(<span class="string">&#x27;scroll&#x27;</span>, <span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="comment">// 用 rAF 节流：一帧内滚动事件触发再多次，只渲染一次</span></span><br><span class="line">  <span class="keyword">if</span> (!ticking) &#123;</span><br><span class="line">    ticking = <span class="literal">true</span></span><br><span class="line">    <span class="title function_">requestAnimationFrame</span>(render)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;)</span><br><span class="line"></span><br><span class="line"><span class="title function_">render</span>()</span><br></pre></td></tr></table></figure>
+
+<p>就这么多。打开页面只创建二十几个节点，滚动到任意位置也一样，十万条数据和一百条数据的流畅度没有区别。</p>
+<h2 id="几个容易漏的点"><a href="#几个容易漏的点" class="headerlink" title="几个容易漏的点"></a>几个容易漏的点</h2><p><strong>OVERSCAN 不能省。</strong> 只渲染正好可见的行，快速滚动时新行来不及画出来，会看到一片白。上下各多渲染 5 行，滚动时提前备好，肉眼就看不到接缝。行高越小、滚动越快，这个值要给得越大。</p>
+<p><strong>用 transform 偏移，不要用 top 或 margin。</strong> <code>transform</code> 不触发重排（reflow），只走合成层，滚动时每帧改它几乎没有成本。用 <code>top</code> 会让浏览器每帧重新算布局，虚拟列表的性能优势就丢了一半。</p>
+<p><strong>innerHTML 拼字符串在这里是合适的。</strong> 每帧只重建二十来个节点，成本极低。真要抠到极致，可以预先建好固定数量的节点池，滚动时只改 <code>textContent</code> 和位置，连节点创建都省了——很多成熟的虚拟列表库就是这么做的。</p>
+<p><strong>数据里有图片时，行高必须先定死。</strong> 图片加载完把行撑高，总高度就对不上了，滚动位置会跳。给图片容器写死高度、图片用 <code>object-fit: cover</code> 裁切，是最省事的办法。</p>
+<h2 id="不定高怎么办"><a href="#不定高怎么办" class="headerlink" title="不定高怎么办"></a>不定高怎么办</h2><p>真实业务里行高经常不固定：评论长短不一、卡片内容多少不同。不定高的虚拟列表要多做一步——先按预估高度渲染，渲染完实测每行真实高度，缓存下来修正总高度和偏移量，滚动时用二分查找定位起始行。原理不难，但边界情况多（高度修正后滚动条跳动、快速滚动时测量跟不上）。</p>
+<p>选型建议很直接：</p>
+<ul>
+<li><strong>行高固定</strong>（表格、日志、消息列表）：自己写，上面这份代码就够了。</li>
+<li><strong>行高不固定</strong>：别自己造轮子。Vue 用 <code>vue-virtual-scroller</code>，React 用 <code>react-window</code> 或 <code>@tanstack/react-virtual</code>，它们把测量缓存和滚动修正都处理好了。</li>
+</ul>
+<h2 id="什么时候不需要虚拟列表"><a href="#什么时候不需要虚拟列表" class="headerlink" title="什么时候不需要虚拟列表"></a>什么时候不需要虚拟列表</h2><p>虚拟列表不是银弹，它也有代价：浏览器的页内查找（Ctrl+F）搜不到没渲染的数据，SEO 爬虫也抓不到，打印列表更是直接缺内容。所以数据在几百条以内，老老实实全量渲染；上了千条、或者行内 DOM 复杂（每行带图片、按钮、图表），再上虚拟列表。分页和无限滚动也是竞品——如果业务允许用户一页页翻，分页的实现成本比虚拟列表低得多。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>虚拟列表的本质是“只渲染看得见的”：总高度撑滚动条，可见区用 transform 偏移对齐，滚动时按 <code>scrollTop</code> 算起始行重新拼一小段 HTML。定高场景一百行代码搞定，不定高交给成熟库。列表卡顿先数 DOM 节点，节点数和数据量成正比，就是该上虚拟列表的时候了。</p>
+
+      
+    </div>
+
+    <div>
+      
+        
+      
+    </div>
+
+    <div>
+      
+        
+
+      
+    </div>
+
+    <div>
+      
+        
+
+      
+    </div>
+
+    <footer class="post-footer">
+      
+        <div class="post-tags">
+          
+            <a href="/tags/JavaScript/" rel="tag"># JavaScript</a>
+          
+            <a href="/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" rel="tag"># 性能优化</a>
+          
+            <a href="/tags/%E8%99%9A%E6%8B%9F%E5%88%97%E8%A1%A8/" rel="tag"># 虚拟列表</a>
+          
+        </div>
+      
+
+      
+        
+      
+
+      
+        <div class="post-nav">
+          <div class="post-nav-next post-nav-item">
+            
+              <a href="/2026/12/18/springboot/" rel="next" title="Spring Boot 统一响应结果封装：从设计到实际使用">
+                <i class="fa fa-chevron-left"></i> Spring Boot 统一响应结果封装：从设计到实际使用
+              </a>
+            
+          </div>
+
+          <span class="post-nav-divider"></span>
+
+          <div class="post-nav-prev post-nav-item">
+            
+          </div>
+        </div>
+      
+
+      
+      
+    </footer>
+  </article>
+
+
+
+    <div class="post-spread">
+      
+    </div>
+  </div>
+
+
+          </div>
+          
+
+
+          
+  <div class="comments" id="comments">
+    
+  </div>
+
+
+        </div>
+        
+          
+  
+  <div class="sidebar-toggle">
+    <div class="sidebar-toggle-line-wrap">
+      <span class="sidebar-toggle-line sidebar-toggle-line-first"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-middle"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-last"></span>
+    </div>
+  </div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-inner">
+
+      
+
+      
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc sidebar-nav-active" data-target="post-toc-wrap" >
+            文章目录
+          </li>
+          <li class="sidebar-nav-overview" data-target="site-overview">
+            站点概览
+          </li>
+        </ul>
+      
+
+      <section class="site-overview sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+          <img class="site-author-image" itemprop="image"
+               src="/images/avatar.png"
+               alt="" />
+          <p class="site-author-name" itemprop="name"></p>
+           
+              <p class="site-description motion-element" itemprop="description"></p>
+           
+        </div>
+        <nav class="site-state motion-element">
+
+          
+            <div class="site-state-item site-state-posts">
+              <a href="/archives">
+                <span class="site-state-item-count">18</span>
+                <span class="site-state-item-name">日志</span>
+              </a>
+            </div>
+          
+
+          
+            
+            
+            <div class="site-state-item site-state-categories">
+              <a href="/categories/index.html">
+                <span class="site-state-item-count">3</span>
+                <span class="site-state-item-name">分类</span>
+              </a>
+            </div>
+          
+
+          
+            
+            
+            <div class="site-state-item site-state-tags">
+              <a href="/tags/index.html">
+                <span class="site-state-item-count">30</span>
+                <span class="site-state-item-name">标签</span>
+              </a>
+            </div>
+          
+
+        </nav>
+
+        
+          <div class="feed-link motion-element">
+            <a href="/atom.xml" rel="alternate">
+              <i class="fa fa-rss"></i>
+              RSS
+            </a>
+          </div>
+        
+
+        <div class="links-of-author motion-element">
+          
+            
+              <span class="links-of-author-item">
+                <a href="https://github.com/joexin" target="_blank" title="GitHub">
+                  
+                    <i class="fa fa-fw fa-github"></i>
+                  
+                  GitHub
+                </a>
+              </span>
+            
+              <span class="links-of-author-item">
+                <a href="http://weibo.com/313828881" target="_blank" title="Weibo">
+                  
+                    <i class="fa fa-fw fa-weibo"></i>
+                  
+                  Weibo
+                </a>
+              </span>
+            
+              <span class="links-of-author-item">
+                <a href="http://cnblogs.com/joexin" target="_blank" title="博客园">
+                  
+                    <i class="fa fa-fw fa-book"></i>
+                  
+                  博客园
+                </a>
+              </span>
+            
+          
+        </div>
+
+        
+        
+
+        
+        
+
+        
+
+
+      </section>
+
+      
+      <!--noindex-->
+        <section class="post-toc-wrap motion-element sidebar-panel sidebar-panel-active">
+          <div class="post-toc">
+
+            
+              
+            
+
+            
+              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%EF%BC%9A%E4%B8%89%E4%B8%AA%E9%AB%98%E5%BA%A6"><span class="nav-number">1.</span> <span class="nav-text">核心原理：三个高度</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0"><span class="nav-number">2.</span> <span class="nav-text">完整实现</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%87%A0%E4%B8%AA%E5%AE%B9%E6%98%93%E6%BC%8F%E7%9A%84%E7%82%B9"><span class="nav-number">3.</span> <span class="nav-text">几个容易漏的点</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%8D%E5%AE%9A%E9%AB%98%E6%80%8E%E4%B9%88%E5%8A%9E"><span class="nav-number">4.</span> <span class="nav-text">不定高怎么办</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%B8%8D%E9%9C%80%E8%A6%81%E8%99%9A%E6%8B%9F%E5%88%97%E8%A1%A8"><span class="nav-number">5.</span> <span class="nav-text">什么时候不需要虚拟列表</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">6.</span> <span class="nav-text">小结</span></a></li></ol></div>
+            
+
+          </div>
+        </section>
+      <!--/noindex-->
+      
+
+      
+
+    </div>
+  </aside>
+
+
+        
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="footer-inner">
+        <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js">
+</script>
+<div class="copyright" >
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">Joe Xin</span>
+</div>
+<span id="busuanzi_container_site_uv">
+  本站访客数<span id="busuanzi_value_site_uv"></span>人次
+</span>
+
+        
+
+        
+      </div>
+    </footer>
+
+   
+
+  </div>
+
+  
+
+<script type="text/javascript">
+  if (Object.prototype.toString.call(window.Promise) !== '[object Function]') {
+    window.Promise = null;
+  }
+</script>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+  
+  <script type="text/javascript" src="//cdn.jsdelivr.net/jquery/2.1.3/jquery.min.js"></script>
+
+  
+  <script type="text/javascript" src="//cdn.jsdelivr.net/fastclick/1.0.6/fastclick.min.js"></script>
+
+  
+  <script type="text/javascript" src="/lib/jquery_lazyload/jquery.lazyload.js?v=1.9.7"></script>
+
+  
+  <script type="text/javascript" src="/lib/velocity/velocity.min.js?v=1.2.1"></script>
+
+  
+  <script type="text/javascript" src="/lib/velocity/velocity.ui.min.js?v=1.2.1"></script>
+
+  
+  <script type="text/javascript" src="//cdn.jsdelivr.net/fancybox/2.1.5/jquery.fancybox.pack.js"></script>
+
+
+  
+
+
+  <script type="text/javascript" src="/js/src/utils.js?v=5.1.0"></script>
+
+  <script type="text/javascript" src="/js/src/motion.js?v=5.1.0"></script>
+
+
+
+  
+  
+
+
+  <script type="text/javascript" src="/js/src/affix.js?v=5.1.0"></script>
+
+  <script type="text/javascript" src="/js/src/schemes/pisces.js?v=5.1.0"></script>
+
+
+
+  
+  <script type="text/javascript" src="/js/src/scrollspy.js?v=5.1.0"></script>
+<script type="text/javascript" src="/js/src/post-details.js?v=5.1.0"></script>
+
+
+  
+  
+
+
+  <script type="text/javascript" src="/js/src/bootstrap.js?v=5.1.0"></script>
+
+
+
+  
+
+
+  
+
+
+
+
+	
+
+
+
+
+
+  
+
+
+
+
+
+  
+
+
+
+
+
+  
+
+
+
+
+
+
+  
+
+
+
+
+
+  
+
+  
+<script>
+(function(){
+    var bp = document.createElement('script');
+    var curProtocol = window.location.protocol.split(':')[0];
+    if (curProtocol === 'https') {
+        bp.src = 'https://zz.bdstatic.com/linksubmit/push.js';        
+    }
+    else {
+        bp.src = 'http://push.zhanzhang.baidu.com/push.js';
+    }
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(bp, s);
+})();
+</script>
+
+
+  
+
+  
+
+  
+
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PR6GWK3V"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+ 
+</body>
+</html>
